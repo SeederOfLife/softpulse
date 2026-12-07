@@ -556,7 +556,7 @@ html[data-tab="tuner"] .chimes .maphead .lab{display:none}
 html[data-tab="tuner"] .chimes .tunrow{order:4}
 html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 .actwrap{position:relative;display:flex;flex-direction:column;gap:8px}
-.cactions{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}
+.cactions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .cactions button{min-height:46px;font-size:13px;line-height:1.15;padding:6px 8px}
 .cactions .play{font-size:15px}
 .actwrap .pairbox{order:-1;position:relative;z-index:1;background:var(--surface);padding:14px 12px 6px;margin-top:10px;align-items:center}
@@ -574,6 +574,8 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
 .micmsg{position:absolute;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 /* Phone held sideways: tuner on the left, the root and the other chimes on the right, one screen */
 @media (orientation:landscape) and (max-height:540px){
+  /* messages sit in the free space bottom-left, clear of the chime buttons on the right */
+  #setMsg{left:max(16px,env(safe-area-inset-left,0px));transform:none;max-width:calc(46vw - 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
   .wrap{padding-block:6px 24px;position:relative}
   .top{position:absolute;top:6px;right:16px;right:max(16px,env(safe-area-inset-right,0px));margin:0}
   .top .ttl{display:none}
@@ -797,7 +799,6 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
         <div class="actwrap">
         <div class="cactions">
           <button type="button" class="play" id="chReset">Reset chimes</button>
-          <button type="button" class="ghost" id="chSave">Save set</button>
           <button type="button" class="ghost chordbtn" id="chordBtn">Check chime</button>
         </div>
         <div class="pairbox" id="pairBox" hidden>
@@ -873,7 +874,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
       <section class="card" id="setsCard" aria-label="Saved sets">
         <h2>Saved sets</h2>
         <div class="field" id="setListField" style="display:grid"><span class="lab">Saved sets</span><div class="chips" id="setList"></div><div class="setactions"><button type="button" id="delSet" hidden>Delete this saved set</button></div></div>
-        <p class="note-line" id="setsEmpty">Sets you save with “Save set” appear here. Tap one to load it.</p>
+        <p class="note-line" id="setsEmpty">No saved sets. Every wayunki is kept in the Log when you press Reset chimes.</p>
       </section>
 
       <section class="card" id="logCard" aria-label="Tuning log">
@@ -915,7 +916,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.0.apk" target="_blank" rel="noopener">Download the Android app · version 6.0</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.1.apk" target="_blank" rel="noopener">Download the Android app · version 6.1</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -2504,8 +2505,6 @@ function renderChimes(){
   $("cgrid").innerHTML=html; tun.flash=null;
   const n=S.chimes.length, ok=S.chimes.filter(c=>{ const TG=targetFor(midiOf(c.f)); return stateOf(1200*Math.log2(c.f/TG.f))==="ok"; }).length, nLock=S.chimes.filter(c=>{ const l=S.octPair&&S.chimes.find(x=>midiOf(x.f)===midiOf(c.f)-12); return l&&Math.abs(1200*Math.log2(c.f/(2*l.f))-S.octOff)<=S.lockTol; }).length;
   $("chimeCount").textContent=n+" of 6"+(n?" · "+ok+" in tune":"")+(nLock?" · "+nLock+" octave"+(nLock>1?"s":"")+" locked":"");
-  $("chSave").textContent="Save set";
-  $("chSave").disabled=!n;
 }
 ["patSel","patSel2"].forEach(id=>$(id).addEventListener("change",e=>{ S.pat=e.target.value; $("patSel").value=S.pat; $("patSel2").value=S.pat; renderChimes(); save(); }));
 function loadSets(){ try{ const o=JSON.parse(localStorage.getItem(SETKEY)||"{}"); return o&&typeof o==="object"?o:{}; }catch(e){ return {}; } }
@@ -2529,7 +2528,7 @@ function resetHearing(){
   clearReading();
 }
 $("chReset").addEventListener("click",()=>{ logSave(); const savedN=logCommit(); tun.lastChime=null; tun.pend=[]; tun.rb=[]; tun.lock=null; S.chimes=[]; S.loaded=""; tun.caps=[]; resetHearing(); renderLast(false); renderChimes(); renderSets(); setMsg((savedN?"Wayunki #"+savedN+" saved to the log. ":"")+"Ready. Strike the six chimes one by one."); save(); });
-$("chSave").addEventListener("click",()=>{
+if($("chSave")) $("chSave").addEventListener("click",()=>{
   if(!S.chimes.length) return;
   const ap=activePattern(), sets=loadSets(), base=(ap&&ap.card&&ap.root!=null?ap.name:rootName(S.chimes))+(Math.abs(S.a4-440)>0.001?" @"+(Math.round(S.a4*100)/100):"");
   let name=base, k=2; while(sets[name]) name=base+" ("+(k++)+")";
