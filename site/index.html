@@ -51,6 +51,53 @@ button{cursor:pointer}
 .rack{display:grid;gap:16px;min-width:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px;min-width:0}
 .card h2{font:800 20px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0}
+/* scale finder + circle of fifths (Metronome section) */
+.sfbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.sfbar .play,.sfbar .ghost{flex:none;min-height:44px}
+.sfbar .play[aria-pressed="true"]{background:var(--bad);border-color:var(--bad)}
+.sfnow{font:700 15px var(--mono);color:var(--muted)}
+.sfneck{overflow-x:auto;border-radius:10px;background:var(--sunk)}
+.sfneck svg{display:block;min-width:560px;width:100%;height:auto}
+.sfneck .fb{fill:var(--sunk)}.sfneck .fw{stroke:var(--muted);stroke-width:1.2}.sfneck .nut{stroke:var(--ink);stroke-width:4}
+.sfneck .st{stroke:var(--muted)}.sfneck .mk{fill:var(--line)}.sfneck .fn{fill:var(--muted);font:500 9px var(--mono);text-anchor:middle}
+.sfneck .dot circle{stroke-width:2}.sfneck .dot text{font:700 9px var(--body,sans-serif);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sfneck .ds circle{fill:var(--surface);stroke:var(--level)}.sfneck .ds text{fill:var(--level)}
+.sfneck .dr circle{fill:var(--surface);stroke:var(--accent);stroke-width:3}.sfneck .dr text{fill:var(--accent)}
+.sfneck .dh circle{fill:var(--level);stroke:var(--level)}.sfneck .dh text{fill:var(--on-level)}
+.sfneck .dh.dr circle{fill:var(--accent);stroke:var(--accent)}.sfneck .dh.dr text{fill:var(--on-accent)}
+.sfneck .dx circle{fill:var(--bad);stroke:var(--bad)}.sfneck .dx text{fill:#fff}
+.sfneck .dn circle{stroke:var(--ink);stroke-width:3.5}
+.sfmatches{display:grid;gap:6px}
+.sfm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.sfm b{font-weight:800}.sfm small{color:var(--muted);font-size:12px}.sfm span.sfn{grid-column:1/-1;font:500 12px var(--mono);color:var(--muted)}
+.sfm[aria-pressed="true"]{border-color:var(--level);box-shadow:0 0 0 2px var(--level) inset}
+.sflegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.lg{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:2px;vertical-align:-2px}
+.lgh{background:var(--level)}.lgs{border:2px solid var(--level)}.lgr{border:3px solid var(--accent)}
+.cofgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:720px){.cofgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.cofwheel svg{display:block;width:100%;max-width:360px;margin:0 auto;height:auto}
+#cof .sg{cursor:pointer}#cof .sg path{stroke:var(--surface);stroke-width:2}
+#cof .o path{fill:var(--sunk)}#cof .i path{fill:var(--bg)}
+#cof .fam path{fill:var(--accent-soft)}#cof .on path{fill:var(--accent)}
+#cof text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#cof .o text{font:800 17px var(--display)}#cof .i text{font:700 11.5px var(--body,sans-serif)}
+#cof .on text{fill:var(--on-accent)}#cof .sig{fill:var(--muted);font:500 8.5px var(--mono)}
+#cof .ctr{fill:var(--surface)}#cof .ck{font:800 26px var(--display)}#cof .cs{fill:var(--muted);font:500 10px var(--mono)}
+.cofinfo{display:grid;gap:10px}
+.cofinfo h3,.cofsub h3{margin:0;font:800 17px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.cofinfo p{margin:0}
+.cofnotes,.cofchords{display:flex;flex-wrap:wrap;gap:6px}
+.cofchords .chip small{display:block;font-size:10px;color:var(--muted)}
+.cofplays{display:flex;flex-wrap:wrap;gap:6px}
+.cofsub{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.cofsel{max-width:220px}
+.coftrans{font-size:14px;margin-top:6px}
+.coflesson{display:grid;gap:6px}.coflesson b{font-size:16px}.coflesson p{margin:0;max-width:62ch}
+.cofnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cofnav span{font:500 12px var(--mono);color:var(--muted);flex-basis:100%}
+.cofnav .ghost{min-height:40px}
+.cofquiz{display:grid;gap:8px;background:var(--sunk);border-radius:12px;padding:12px}
+.cofquiz p{margin:0}.cofquiz .ok{color:var(--good);font-weight:700}.cofquiz .no{color:var(--bad);font-weight:700}
 .lab{font:700 11px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .field{display:grid;gap:8px}
 .note-line{font-size:12.5px;color:var(--muted);margin:0}
@@ -789,6 +836,40 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <p class="note-line">Softness rounds off the attack and adds a little room sound.</p>
         </div>
       </section>
+
+      <section class="card" id="sfCard" aria-label="Scale finder">
+        <h2>Scale finder</h2>
+        <div class="sfbar">
+          <button type="button" class="play" id="sfListen">Listen</button>
+          <button type="button" class="ghost" id="sfClear">Clear notes</button>
+          <span class="sfnow" id="sfNow">Play a few notes or a scale</span>
+        </div>
+        <div class="sfneck" id="sfNeckWrap"><svg id="sfNeck" role="img" aria-label="Neck with the notes heard and the chosen scale"></svg></div>
+        <div class="chips sfneckpick" id="sfNeckChips"></div>
+        <div class="field"><span class="lab">Notes heard</span><div class="chips" id="sfHeard"></div><p class="note-line">Tap a note to leave it out if it was a mistake.</p></div>
+        <div class="field"><span class="lab">Scales that fit</span><div class="sfmatches" id="sfMatches"></div></div>
+        <p class="note-line sflegend"><span class="lg lgh"></span>heard <span class="lg lgs"></span>in the scale <span class="lg lgr"></span>root</p>
+      </section>
+
+      <section class="card" id="cofCard" aria-label="Circle of fifths">
+        <h2>Circle of fifths</h2>
+        <div class="cofgrid">
+          <div class="cofwheel"><svg id="cof" viewBox="-160 -160 320 320" role="img" aria-label="Circle of fifths: tap a key"></svg></div>
+          <div class="cofinfo" id="cofInfo"></div>
+        </div>
+        <div class="cofsub">
+          <h3>Tools</h3>
+          <div class="field"><span class="lab">Transpose to</span><select id="cofTo" class="cofsel"></select><div id="cofTrans" class="coftrans"></div></div>
+          <div class="field"><span class="lab">Pure or tempered fifth</span><div class="chips"><button type="button" class="chip" id="cofPure">Play pure 3:2</button><button type="button" class="chip" id="cofTemp">Play tempered</button></div><p class="note-line" id="cofFifthNote"></p></div>
+          <div class="field"><span class="lab">Chime cards in this key</span><p class="note-line" id="cofCards"></p></div>
+        </div>
+        <div class="cofsub">
+          <h3>Learn</h3>
+          <div class="coflesson" id="cofLesson"></div>
+          <div class="cofnav"><button type="button" class="ghost" id="cofPrev">Back</button><span id="cofStep"></span><button type="button" class="ghost" id="cofShow">Show me</button><button type="button" class="ghost" id="cofNext">Next</button></div>
+          <div class="cofquiz" id="cofQuiz"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -946,7 +1027,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.2.apk" target="_blank" rel="noopener">Download the Android app · version 6.2</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.3.apk" target="_blank" rel="noopener">Download the Android app · version 6.3</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><span class="lab">My instruments</span><div class="chips" id="myInstChips"></div><p class="note-line">Pick the instruments you tune. The tuner gets a menu to switch between them, and its pages follow the one you tune: chime tiles, Check chime, Sets and Log for chimes; a tile per string for guitar, bass, ukulele, violin, viola and cello; the last notes heard for voice, piano and winds.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
@@ -2857,6 +2938,7 @@ function setTab(t){
   $("tabMetro").setAttribute("aria-selected",String(S.tab==="metro")); $("tabTuner").setAttribute("aria-selected",String(S.tab==="tuner"));
   if(S.tab==="tuner"){ if(running) stop(); if(!tun.on) startMic(); requestAnimationFrame(drawSpectrum); }
   else if(tun.on) stopTuner();
+  if(S.tab!=="metro"&&window.sfStop) window.sfStop();
   save();
 }
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]"); if(b) setTab(b.dataset.tab);});
@@ -3024,6 +3106,228 @@ function rebuildPages(){
 $("pageDots").innerHTML=PAGES.map((p,i)=>'<button type="button" data-p="'+i+'" aria-label="'+p[1]+'"><i></i>'+p[1]+'</button>').join("");
 function curPage(){ const v=$("tunerView"); return Math.round(v.scrollLeft/Math.max(1,v.clientWidth+16)); }
 function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [data-p]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.p===i))); if(PAGES[i]&&PAGES[i][0]==="focusCard") requestAnimationFrame(drawSpectrum); if(PAGES[i]&&PAGES[i][0]==="hzCard") paintHzNow(); if(PAGES[i]&&PAGES[i][0]==="logCard"){ renderLog(); sbSync(); } }
+/* ---------- music theory (Metronome section): scale finder + circle of fifths ---------- */
+(function(){
+  const LET=["C","D","E","F","G","A","B"], LPC=[0,2,4,5,7,9,11], ACC={0:"",1:"♯",2:"𝄪",11:"♭",10:"𝄫"};
+  const MAJ=["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"], MIN=["A","E","B","F♯","C♯","G♯","D♯","B♭","F","C","G","D"];
+  const SHARPS=["F♯","C♯","G♯","D♯","A♯","E♯","B♯"], FLATS=["B♭","E♭","A♭","D♭","G♭","C♭","F♭"];
+  const MAJIV=[0,2,4,5,7,9,11], MINIV=[0,2,3,5,7,8,10];
+  const RMAJ=["I","ii","iii","IV","V","vi","vii°"], RMIN=["i","ii°","III","iv","v","VI","VII"];
+  const pcOf=n=>{ let a=0; for(const ch of n.slice(1)){ if(ch==="♯")a++; else if(ch==="♭")a--; else if(ch==="𝄪")a+=2; else if(ch==="𝄫")a-=2; } return (LPC[LET.indexOf(n[0])]+a+12)%12; };
+  const spell7=(t,iv)=>{ const li0=LET.indexOf(t[0]), tp=pcOf(t); return iv.map((v,d)=>{ const li=(li0+d)%7, pc=(tp+v)%12, df=(pc-LPC[li]+12)%12; return LET[li]+(ACC[df]!=null?ACC[df]:""); }); };
+  const sigOf=i=>i<=6?{n:i,k:"sharp",l:SHARPS.slice(0,i)}:{n:12-i,k:"flat",l:FLATS.slice(0,12-i)};
+  const sigTxt=i=>{ const s=sigOf(i); return s.n?s.n+" "+s.k+(s.n>1?"s":"")+": "+s.l.join(" "):"no sharps or flats"; };
+  const sigShort=i=>{ const s=sigOf(i); return s.n?s.n+(s.k==="sharp"?"♯":"♭"):"0"; };
+  const pcName=pc=>(S.flat?NOTE_F:NOTE_S)[((pc%12)+12)%12];
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  function triads(names,iv){ return names.map((n,d)=>{ const a=iv[d], b=iv[(d+2)%7]+(d+2>=7?12:0), c=iv[(d+4)%7]+(d+4>=7?12:0), t1=b-a, t2=c-b;
+    const q=t1===4&&t2===3?"":t1===3&&t2===4?"m":t1===3&&t2===3?"°":"+"; return {name:n+q,semis:[a,b,c]}; }); }
+
+  /* a soft voice for examples: triangle plus a quiet octave, so fifths can be heard beating */
+  function tone(m,when,dur,gain,freq){
+    const f=freq||mf(m), o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain();
+    o.type="triangle"; o2.type="sine"; o.frequency.value=f; o2.frequency.value=f*2; g2.gain.value=0.3;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(gain,when+0.02); g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    o.start(when); o2.start(when); o.stop(when+dur+0.05); o2.stop(when+dur+0.05);
+  }
+  function playSeq(steps){
+    initAudio(); try{ if(ctx.state!=="running") ctx.resume(); }catch(e){}
+    let t=ctx.currentTime+0.06;
+    steps.forEach(st=>{ (st.m||[]).forEach(m=>tone(m,t,st.d*(st.hold||1.5),(st.g||0.2)/Math.sqrt(st.m.length))); (st.f||[]).forEach(f=>tone(0,t,st.d*(st.hold||1.5),(st.g||0.2)/Math.sqrt(st.f.length),f)); t+=st.d; });
+  }
+
+  /* ---------- circle of fifths ---------- */
+  const cof={k:0,minor:false,lesson:0,quiz:null,score:[0,0]};
+  const keyRoot=()=>pcOf(cof.minor?MIN[cof.k]:MAJ[cof.k]);
+  const keyNames=()=>spell7(cof.minor?MIN[cof.k]:MAJ[cof.k],cof.minor?MINIV:MAJIV);
+  function arc(r1,r2,a0,a1){ const P=(r,a)=>(r*Math.cos(a)).toFixed(2)+" "+(r*Math.sin(a)).toFixed(2);
+    return "M"+P(r2,a0)+"A"+r2+" "+r2+" 0 0 1 "+P(r2,a1)+"L"+P(r1,a1)+"A"+r1+" "+r1+" 0 0 0 "+P(r1,a0)+"Z"; }
+  function drawCof(){
+    let h="";
+    for(let i=0;i<12;i++){
+      const a0=(i*30-105)*Math.PI/180, a1=(i*30-75)*Math.PI/180, am=(a0+a1)/2, X=r=>(r*Math.cos(am)).toFixed(1), Y=r=>(r*Math.sin(am)).toFixed(1);
+      const d=Math.min((i-cof.k+12)%12,(cof.k-i+12)%12), fam=d<=1;
+      h+='<g class="sg o'+(i===cof.k&&!cof.minor?" on":fam?" fam":"")+'" data-k="'+i+'"><path d="'+arc(106,154,a0,a1)+'"/><text x="'+X(139)+'" y="'+Y(139)+'">'+(i===6?"F♯":MAJ[i])+'</text><text class="sig" x="'+X(115)+'" y="'+Y(115)+'">'+sigShort(i)+'</text></g>';
+      h+='<g class="sg i'+(i===cof.k&&cof.minor?" on":fam?" fam":"")+'" data-k="'+i+'" data-min="1"><path d="'+arc(66,106,a0,a1)+'"/><text x="'+X(86)+'" y="'+Y(86)+'">'+MIN[i]+'m</text></g>';
+    }
+    const nm=cof.minor?MIN[cof.k]+"m":MAJ[cof.k];
+    h+='<circle class="ctr" r="64"/><text class="ck" y="-8">'+nm+'</text><text class="cs" y="18">'+sigShort(cof.k).replace(/^0$/,"no ♯ / ♭")+'</text>';
+    $("cof").innerHTML=h;
+  }
+  function chordMidis(semis){ const base=48+keyRoot(); return semis.map(s=>base+12+s-12); }
+  function renderCofInfo(){
+    const i=cof.k, mi=cof.minor, ton=mi?MIN[i]:MAJ[i], names=keyNames(), iv=mi?MINIV:MAJIV, ch=triads(names,iv), rom=mi?RMIN:RMAJ;
+    const enh=i===6?(mi?" · sounds the same as E♭ minor (6 flats)":" · sounds the same as G♭ major (6 flats)"):"";
+    const kn=j=>mi?MIN[j]+" minor":MAJ[j]+" major", cw=kn((i+1)%12), ccw=kn((i+11)%12);
+    const progs=mi?[["i–iv–v–i",[0,3,4,0]],["i–VI–III–VII",[0,5,2,6]],["ii°–v–i",[1,4,0]]]:[["I–IV–V–I",[0,3,4,0]],["I–V–vi–IV",[0,4,5,3]],["ii–V–I",[1,4,0]]];
+    $("cofInfo").innerHTML='<h3>'+ton+(mi?" minor":" major")+'</h3>'+
+      '<p>'+sigTxt(i)+enh+'</p>'+
+      '<p>'+(mi?'Relative major: <b>'+MAJ[i]+' major</b> · same notes, starting on the 3rd':'Relative minor: <b>'+MIN[i]+' minor</b> · same notes, starting on the 6th')+'</p>'+
+      '<p class="note-line">Clockwise: '+cw+' (one more ♯ or one fewer ♭) · counter-clockwise: '+ccw+'</p>'+
+      '<div class="cofnotes">'+names.map((n,d)=>'<button type="button" class="chip" data-note="'+d+'">'+n+'</button>').join("")+'</div>'+
+      '<div class="cofchords">'+ch.map((c,d)=>'<button type="button" class="chip" data-chord="'+d+'">'+c.name+'<small>'+rom[d]+'</small></button>').join("")+'</div>'+
+      '<div class="cofplays"><button type="button" class="ghost" data-play="scale">Play the scale</button>'+progs.map((p,j)=>'<button type="button" class="ghost" data-prog="'+j+'">'+p[0]+'</button>').join("")+'</div>';
+    cof.progs=progs; cof.ch=ch;
+    renderTools();
+  }
+  function renderTools(){
+    const sel=$("cofTo"), mi=cof.minor, list=mi?MIN.map(n=>n+" minor"):MAJ.map(n=>n+" major"), keep=sel.value;
+    sel.innerHTML=list.map((n,j)=>'<option value="'+j+'"'+(j===cof.k?" disabled":"")+'>'+n+'</option>').join("");
+    sel.value=(keep!==""&&+keep!==cof.k&&keep<12)?keep:String((cof.k+2)%12); renderTrans();
+    const r=48+keyRoot()+12, f1=mf(r), f5=mf(r+7), beat=Math.abs(3*f1-2*f5);
+    $("cofFifthNote").textContent="On "+pcName(keyRoot())+"4 the pure fifth is "+(f1*1.5).toFixed(2)+" Hz, the tempered one "+f5.toFixed(2)+" Hz: 1.96 ¢ narrower, so it beats about "+beat.toFixed(2)+" times a second. Twelve pure fifths overshoot seven octaves by 23.46 ¢ (the Pythagorean comma): narrowing each fifth by 1.96 ¢ closes the circle.";
+    const set=new Set(MAJIV.map(v=>(pcOf(MAJ[cof.k])+v)%12)), fit=CARDS.filter(c=>c.iv.every(v=>set.has((c.pc+v)%12)));
+    $("cofCards").textContent=fit.length?fit.map(c=>c.name).join(" · ")+" — every note of "+(fit.length>1?"these cards":"this card")+" is in the key":"None of the chime cards has all its notes in this key.";
+  }
+  function renderTrans(){
+    const to=+$("cofTo").value, mi=cof.minor, from=keyRoot(), tName=mi?MIN[to]:MAJ[to], tp=pcOf(tName), up=(tp-from+12)%12;
+    const deg=mi?[0,3,4,5]:[0,3,4,5], rom=mi?RMIN:RMAJ;
+    const a=triads(keyNames(),mi?MINIV:MAJIV), b=triads(spell7(tName,mi?MINIV:MAJIV),mi?MINIV:MAJIV);
+    const step=up===0?"same key":up<=6?"up "+up+" semitone"+(up>1?"s":""):"down "+(12-up)+" semitone"+(12-up>1?"s":"");
+    $("cofTrans").innerHTML='<b>'+step+'</b> · '+deg.map(d=>rom[d]+' '+a[d].name+' → '+b[d].name).join(" · ");
+  }
+  function selectKey(k,minor){ cof.k=k; cof.minor=!!minor; drawCof(); renderCofInfo(); }
+  $("cof").addEventListener("click",e=>{ const g=e.target.closest("[data-k]"); if(!g) return; selectKey(+g.dataset.k,!!g.dataset.min); playSeq([{m:[48+12+keyRoot()],d:0.5}]); });
+  $("cofInfo").addEventListener("click",e=>{
+    const n=e.target.closest("[data-note]"), c=e.target.closest("[data-chord]"), p=e.target.closest("[data-play]"), g=e.target.closest("[data-prog]");
+    const base=60+keyRoot(), iv=cof.minor?MINIV:MAJIV;
+    if(n) playSeq([{m:[base+iv[+n.dataset.note]],d:0.6}]);
+    if(c) playSeq([{m:chordMidis(cof.ch[+c.dataset.chord].semis),d:1}]);
+    if(p) playSeq(iv.concat([12]).map(v=>({m:[base+v],d:0.32})));
+    if(g) playSeq(cof.progs[+g.dataset.prog][1].map(d=>({m:chordMidis(cof.ch[d].semis),d:0.9})));
+  });
+  $("cofTo").addEventListener("change",renderTrans);
+  $("cofPure").addEventListener("click",()=>{ const r=60+keyRoot(); playSeq([{f:[mf(r),mf(r)*1.5],d:3,hold:1,g:0.22}]); });
+  $("cofTemp").addEventListener("click",()=>{ const r=60+keyRoot(); playSeq([{m:[r,r+7],d:3,hold:1,g:0.22}]); });
+
+  /* lessons */
+  const walk=(keys,minor)=>keys.forEach((k,j)=>setTimeout(()=>{ selectKey(k,minor); playSeq([{m:[60+pcOf(MAJ[k])],d:0.5}]); },j*800));
+  const LESSONS=[
+    {t:"What a fifth is",p:"Count seven semitones up from any note and you reach its fifth: C to G, G to D, D to A. Each step clockwise round the circle is one fifth up.",a:()=>{ selectKey(0); playSeq([{m:[60],d:0.6},{m:[67],d:0.6},{m:[60,67],d:1.2}]); }},
+    {t:"Clockwise adds a sharp",p:"C major has no sharps, G has one (F♯), D two (F♯ C♯), A three… The new sharp is always the 7th note of the new key, just below its root.",a:()=>walk([0,1,2,3])},
+    {t:"Counter-clockwise adds a flat",p:"F major has one flat (B♭), B♭ two, E♭ three… The new flat is always the 4th note of the new key. At the bottom, F♯ and G♭ are the same sound with two spellings.",a:()=>walk([0,11,10,9])},
+    {t:"The inner ring: relative minors",p:"Every major key shares its seven notes with one minor key, its relative minor, which starts on the 6th note. C major and A minor both use only the white keys.",a:()=>{ selectKey(0); const s=[0,2,4,5,7,9,11,12].map(v=>({m:[60+v],d:0.28})), m=[0,2,3,5,7,8,10,12].map(v=>({m:[57+v],d:0.28})); playSeq(s.concat([{m:[],d:0.4}],m)); setTimeout(()=>selectKey(0,true),3000); }},
+    {t:"Neighbours are family",p:"The keys either side of a key are its IV and V. With the three minors below them you get the six chords most songs in that key use: I, ii, iii, IV, V and vi.",a:()=>{ selectKey(1); setTimeout(()=>playSeq(cof.progs[0][1].map(d=>({m:chordMidis(cof.ch[d].semis),d:0.9}))),60); }},
+    {t:"Why tuners care",p:"A pure fifth is the ratio 3:2, 701.96 ¢. Twelve pure fifths overshoot seven octaves by 23.46 ¢, the Pythagorean comma, so equal temperament makes every fifth 1.96 ¢ narrow and the circle closes. Listen for the slow beat in the tempered fifth.",a:()=>{ const r=60+keyRoot(); playSeq([{f:[mf(r),mf(r)*1.5],d:2.6,hold:1,g:0.22},{m:[],d:0.3},{m:[r,r+7],d:2.6,hold:1,g:0.22}]); }},
+    {t:"Wayunki and keys",p:"A chime card feels at home in every key that holds all its notes. Pick a key and Tools lists the chime cards that fit it; try G, D or A.",a:()=>{ selectKey(1); $("cofCards").scrollIntoView({behavior:"smooth",block:"center"}); }}
+  ];
+  function renderLesson(){ const L=LESSONS[cof.lesson]; $("cofLesson").innerHTML='<b>'+L.t+'</b><p>'+L.p+'</p>'; $("cofStep").textContent="Lesson "+(cof.lesson+1)+" of "+LESSONS.length; $("cofPrev").disabled=cof.lesson===0; $("cofNext").disabled=cof.lesson===LESSONS.length-1; }
+  $("cofPrev").addEventListener("click",()=>{ cof.lesson=Math.max(0,cof.lesson-1); renderLesson(); });
+  $("cofNext").addEventListener("click",()=>{ cof.lesson=Math.min(LESSONS.length-1,cof.lesson+1); renderLesson(); });
+  $("cofShow").addEventListener("click",()=>LESSONS[cof.lesson].a());
+
+  /* quick check */
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function newQuiz(){
+    const k=Math.floor(Math.random()*12), type=Math.floor(Math.random()*4); let q,ans,pool;
+    if(type===0){ q="How many sharps or flats does "+MAJ[k]+" major have?"; ans=sigTxt(k).split(":")[0]; pool=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>sigTxt(i).split(":")[0]); }
+    else if(type===1){ q="What is the relative minor of "+MAJ[k]+" major?"; ans=MIN[k]+" minor"; pool=MIN.map(n=>n+" minor"); }
+    else if(type===2){ q="Which key is one fifth above "+MAJ[k]+" major?"; ans=MAJ[(k+1)%12]+" major"; pool=MAJ.map(n=>n+" major"); }
+    else { const s=sigOf(k); q="Which major key has "+(s.n?s.n+" "+s.k+(s.n>1?"s":""):"no sharps or flats")+"?"; ans=k===6?"F♯ major":MAJ[k]+" major"; pool=MAJ.map(n=>n+" major"); }
+    const opts=shuffle([ans].concat(shuffle(pool.filter(x=>x!==ans&&!(type===0&&x.startsWith(ans.split(" ")[0]+" ")&&x===ans))).slice(0,3)));
+    cof.quiz={q:q,ans:ans,opts:opts,done:false,res:""}; renderQuiz();
+  }
+  function renderQuiz(){ const z=cof.quiz;
+    $("cofQuiz").innerHTML='<p><b>Quick check</b> · '+cof.score[0]+' of '+cof.score[1]+' right</p><p>'+esc(z.q)+'</p><div class="chips">'+z.opts.map((o,j)=>'<button type="button" class="chip" data-qa="'+j+'"'+(z.done?" disabled":"")+'>'+esc(o)+'</button>').join("")+'</div>'+(z.done?'<p>'+z.res+'</p><button type="button" class="ghost" id="cofQNext">Next question</button>':''); }
+  $("cofQuiz").addEventListener("click",e=>{
+    if(e.target.id==="cofQNext"){ newQuiz(); return; }
+    const b=e.target.closest("[data-qa]"); if(!b||cof.quiz.done) return; const z=cof.quiz, pick=z.opts[+b.dataset.qa], ok=pick===z.ans;
+    cof.score[1]++; if(ok) cof.score[0]++; z.done=true; z.res=ok?'<span class="ok">Right.</span>':'<span class="no">Not quite:</span> it is '+esc(z.ans)+'.'; renderQuiz();
+  });
+
+  /* ---------- scale finder: listens like Check chime, shows the notes on a neck and the scales that fit ---------- */
+  const NECKS={guitar:{name:"Guitar",str:[40,45,50,55,59,64]},bass:{name:"Bass",str:[28,33,38,43]},ukulele:{name:"Ukulele",str:[67,60,64,69]}};
+  const SCALES=[["major",[0,2,4,5,7,9,11]],["natural minor",[0,2,3,5,7,8,10]],["major pentatonic",[0,2,4,7,9]],["minor pentatonic",[0,3,5,7,10]],["blues",[0,3,5,6,7,10]],
+    ["harmonic minor",[0,2,3,5,7,8,11]],["melodic minor",[0,2,3,5,7,9,11]],["dorian",[0,2,3,5,7,9,10]],["mixolydian",[0,2,4,5,7,9,10]],["lydian",[0,2,4,6,7,9,11]],["phrygian",[0,1,3,5,7,8,10]]];
+  const MAJFAM=new Set([0,2,8,9]);
+  const sf={on:false,score:Array(12).fill(0),seen:Array(12).fill(0),excl:new Set(),sel:null,last:-1,lastT:0,paint:0};
+  if(!NECKS[S.sfNeck]) S.sfNeck=NECKS[S.inst]?S.inst:"guitar";
+  const heard=()=>{ const mx=Math.max.apply(null,sf.score); if(!(mx>0)) return []; return [...Array(12).keys()].filter(p=>sf.seen[p]>=3&&sf.score[p]>=0.15*mx&&!sf.excl.has(p)).sort((a,b)=>sf.score[b]-sf.score[a]); };
+  function matches(){
+    const H=heard(); if(H.length<3) return [];
+    const wmax=Math.max.apply(null,H.map(p=>sf.score[p])), out=[];
+    for(let r=0;r<12;r++) SCALES.forEach((s,si)=>{
+      const set=new Set(s[1].map(v=>(r+v)%12)); let inW=0,outW=0,outN=0,hit=0;
+      H.forEach(p=>{ const w=sf.score[p]/wmax; if(set.has(p)){ inW+=w; hit++; } else { outW+=w; outN++; } });
+      const miss=s[1].length-hit;
+      out.push({r:r,si:si,outN:outN,miss:miss,sc:inW-2.5*outW-0.12*miss+(H.includes(r)?0.35*sf.score[r]/wmax:0)-(si>3?0.05:0)});
+    });
+    return out.sort((a,b)=>b.sc-a.sc).slice(0,6);
+  }
+  function drawNeck(){
+    const nk=NECKS[S.sfNeck], strs=nk.str.slice().reverse(), F=12, X0=34, W=620, fw=(W-X0-12)/F, gap=24, top=16, H=top*2+gap*(strs.length-1)+14;
+    const H0=heard(), Hs=new Set(H0), M=sf.sel||matches()[0], set=M?new Set(SCALES[M.si][1].map(v=>(M.r+v)%12)):new Set(), root=M?M.r:-1, nowPc=performance.now()-sf.lastT<1500&&sf.last>=0?sf.last%12:-1;
+    const y=i=>top+i*gap, x=f=>f===0?X0-17:X0+(f-0.5)*fw;
+    let h='<rect class="fb" x="0" y="0" width="'+W+'" height="'+H+'"/>';
+    [3,5,7,9].forEach(f=>{ h+='<circle class="mk" cx="'+x(f)+'" cy="'+(top+gap*(strs.length-1)/2)+'" r="5"/>'; });
+    h+='<circle class="mk" cx="'+x(12)+'" cy="'+(top+gap*(strs.length-1)/2-gap)+'" r="5"/><circle class="mk" cx="'+x(12)+'" cy="'+(top+gap*(strs.length-1)/2+gap)+'" r="5"/>';
+    for(let f=1;f<=F;f++) h+='<line class="fw" x1="'+(X0+f*fw)+'" y1="'+top+'" x2="'+(X0+f*fw)+'" y2="'+y(strs.length-1)+'"/>';
+    h+='<line class="nut" x1="'+X0+'" y1="'+(top-2)+'" x2="'+X0+'" y2="'+(y(strs.length-1)+2)+'"/>';
+    strs.forEach((m,i)=>{ h+='<line class="st" x1="'+(X0-30)+'" y1="'+y(i)+'" x2="'+W+'" y2="'+y(i)+'" stroke-width="'+(1+i*0.35).toFixed(2)+'"/>'; });
+    [3,5,7,9,12].forEach(f=>{ h+='<text class="fn" x="'+x(f)+'" y="'+(H-4)+'">'+f+'</text>'; });
+    strs.forEach((m,i)=>{ for(let f=0;f<=F;f++){ const pc=(m+f)%12, isH=Hs.has(pc), isS=set.has(pc); if(!isH&&!isS) continue;
+      const cls="dot"+(isH?(isS||!M?" dh":" dx"):" ds")+(pc===root?" dr":"")+(pc===nowPc?" dn":"");
+      h+='<g class="'+cls+'"><circle cx="'+x(f)+'" cy="'+y(i)+'" r="9"/><text x="'+x(f)+'" y="'+y(i)+'">'+pcName(pc)+'</text></g>'; } });
+    const s=$("sfNeck"); s.setAttribute("viewBox","0 0 "+W+" "+H); s.innerHTML=h;
+  }
+  function renderSf(){
+    const H0=heard(), all=[...Array(12).keys()].filter(p=>sf.excl.has(p)||H0.includes(p)).sort((a,b)=>sf.score[b]-sf.score[a]);
+    $("sfHeard").innerHTML=all.length?all.map(p=>'<button type="button" class="chip" data-pc="'+p+'" aria-pressed="'+!sf.excl.has(p)+'">'+pcName(p)+'</button>').join(""):'<span class="note-line">Nothing yet</span>';
+    const ms=matches(); if(sf.sel&&!ms.some(m=>m.r===sf.sel.r&&m.si===sf.sel.si)) ms.unshift(sf.sel);
+    const cur=sf.sel||ms[0];
+    $("sfMatches").innerHTML=ms.length?ms.map(m=>{ const s=SCALES[m.si], on=cur&&m.r===cur.r&&m.si===cur.si;
+      return '<button type="button" class="sfm" data-r="'+m.r+'" data-si="'+m.si+'" aria-pressed="'+on+'"><span><b>'+pcName(m.r)+' '+s[0]+'</b></span><small>'+(m.outN?m.outN+" heard note"+(m.outN>1?"s":"")+" outside":"all heard notes fit")+(m.miss?" · "+m.miss+" not played yet":"")+'</small><span class="sfn">'+s[1].map(v=>pcName(m.r+v)).join(" ")+'</span></button>'; }).join("")+
+      (cur&&cur.si!==4?'<button type="button" class="ghost" id="sfToCof">Show '+pcName(cur.r)+' '+(MAJFAM.has(cur.si)?"major":"minor")+' on the circle of fifths</button>':''):'<span class="note-line">Play at least three different notes.</span>';
+    $("sfNeckChips").innerHTML=Object.keys(NECKS).map(k=>chip(NECKS[k].name,k===S.sfNeck,k)).join("");
+    drawNeck();
+  }
+  function sfFrame(){
+    if(!sf.an) return;
+    const an=sf.an, n=an.frequencyBinCount; if(!sf.db||sf.db.length!==n) sf.db=new Float32Array(n); an.getFloatFrequencyData(sf.db);
+    const bw=ctx.sampleRate/an.fftSize, lo=Math.floor(60/bw), hi=Math.min(n-3,Math.ceil(1500/bw)), d=sf.db;
+    const band=Array.prototype.slice.call(d,lo,hi).sort((a,b)=>a-b), floor=band[band.length>>1];
+    for(let p=0;p<12;p++) sf.score[p]*=0.994;
+    const pk=[];
+    for(let k=lo+2;k<hi;k++){ const v=d[k]; if(v>floor+22&&v>d[k-1]&&v>=d[k+1]&&v>d[k-2]&&v>=d[k+2]){ const a=d[k-1],c=d[k+1],dd=a-2*v+c,sh=dd?0.5*(a-c)/dd:0; pk.push({f:(k+sh)*bw,v:v}); } }
+    if(pk.length){
+      pk.sort((a,b)=>b.v-a.v); const vmax=pk[0].v, keep=pk.slice(0,10).filter(p=>p.v>vmax-30).sort((a,b)=>a.f-b.f), notes=[];
+      keep.forEach(p=>{
+        const harm=keep.some(q=>q!==p&&q.f<p.f*0.97&&q.v>p.v-8&&(()=>{ const r=p.f/q.f, m=Math.round(r); return m>=2&&m<=8&&Math.abs(r-m)<0.03*m; })());
+        if(harm) return; const m=69+12*Math.log2(p.f/S.a4); if(Math.abs(m-Math.round(m))>0.35) return; notes.push({m:Math.round(m),v:p.v});
+      });
+      notes.forEach(x=>{ const pc=((x.m%12)+12)%12; sf.score[pc]+=Math.pow(10,(x.v-vmax)/20); sf.seen[pc]++; });
+      if(notes.length){ const b=notes.reduce((a,c)=>a.v>c.v?a:c); sf.last=b.m; sf.lastT=performance.now(); $("sfNow").textContent="Hearing "+noteLabel(b.m); }
+    }
+    const now=performance.now(); if(now-sf.paint>250){ sf.paint=now; renderSf(); }
+  }
+  function renderSfBtn(){ const b=$("sfListen"); b.textContent=sf.on?"Stop listening":"Listen"; b.setAttribute("aria-pressed",String(sf.on)); if(!sf.on&&!sf.lastT) $("sfNow").textContent="Play a few notes or a scale"; }
+  async function sfStart(){
+    if(sf.on) return;
+    try{
+      initAudio(); try{ if(ctx.state!=="running") ctx.resume(); }catch(e){}
+      sf.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      sf.src=ctx.createMediaStreamSource(sf.stream); sf.an=ctx.createAnalyser(); sf.an.fftSize=32768; sf.an.smoothingTimeConstant=0; sf.src.connect(sf.an);
+      sf.on=true; sf.iv=setInterval(sfFrame,90); $("sfNow").textContent="Listening…";
+    }catch(e){ $("sfNow").textContent="The microphone is not available"; }
+    renderSfBtn();
+  }
+  function sfStop(){ clearInterval(sf.iv); if(sf.stream) sf.stream.getTracks().forEach(t=>t.stop()); try{ if(sf.src) sf.src.disconnect(); }catch(e){} sf.stream=null; sf.an=null; sf.on=false; renderSfBtn(); }
+  window.sfStop=sfStop;
+  $("sfListen").addEventListener("click",()=>{ if(sf.on) sfStop(); else sfStart(); });
+  $("sfClear").addEventListener("click",()=>{ sf.score.fill(0); sf.seen.fill(0); sf.excl.clear(); sf.sel=null; sf.last=-1; sf.lastT=0; $("sfNow").textContent=sf.on?"Listening…":"Play a few notes or a scale"; renderSf(); });
+  $("sfHeard").addEventListener("click",e=>{ const b=e.target.closest("[data-pc]"); if(!b) return; const p=+b.dataset.pc; if(sf.excl.has(p)) sf.excl.delete(p); else sf.excl.add(p); sf.sel=null; renderSf(); });
+  $("sfMatches").addEventListener("click",e=>{
+    if(e.target.id==="sfToCof"){ const c=sf.sel||matches()[0]; if(!c) return; const maj=MAJFAM.has(c.si), arr=maj?MAJ:MIN, k=arr.findIndex(n=>pcOf(n)===c.r);
+      selectKey(k<0?0:k,!maj); $("cofCard").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    const b=e.target.closest("[data-si]"); if(!b) return; const r=+b.dataset.r, si=+b.dataset.si;
+    sf.sel=(sf.sel&&sf.sel.r===r&&sf.sel.si===si)?null:{r:r,si:si,outN:0,miss:0}; if(sf.sel){ const m=matches().find(x=>x.r===r&&x.si===si); if(m) sf.sel=m; } renderSf();
+  });
+  $("sfNeckChips").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.sfNeck=b.dataset.v; renderSf(); save(); });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden&&sf.on) sfStop(); });
+
+  drawCof(); renderCofInfo(); renderLesson(); newQuiz(); renderSf(); renderSfBtn();
+})();
 pagesReady=true;
 $("tunerView").addEventListener("scroll",()=>{ cancelAnimationFrame(tun.pgRaf); tun.pgRaf=requestAnimationFrame(markPage); },{passive:true});
 $("pageDots").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const v=$("tunerView"); v.scrollTo({left:+b.dataset.p*(v.clientWidth+16),behavior:"smooth"}); });
