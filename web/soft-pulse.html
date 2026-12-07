@@ -226,6 +226,16 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 .micmsg{display:grid;gap:8px}
 .chimes{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.igrid .itile{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.igrid .itile.isel{outline:2px solid var(--accent);outline-offset:-2px}
+.igrid .itile.inow{box-shadow:0 0 0 2px var(--ink) inset}
+.igrid .iempty{grid-column:1/-1;margin:8px 0}
+.ipanel{display:grid;gap:8px}
+.ipanel[hidden],#tunerView .card[hidden],.chimes [hidden]{display:none!important}
+.iactions{display:flex;align-items:center;gap:10px}
+.iactions .ghost{flex:none}
+.iactions .note-line{margin:0;font-size:12px}
+.tunrow select.tunsel[hidden]{display:none}
 .ctile{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 10px;display:grid;gap:3px;min-width:0}
 .ctile .cn{font:500 11px var(--mono);color:var(--muted)}
 .ctile b{font:800 28px/1 var(--display)}
@@ -821,7 +831,11 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <p class="note-line" id="chNote"></p>
         </div>
         <div class="maphead"><span class="lab">Six chimes · filled automatically</span><span class="note-line" id="chimeCount">0 of 6</span></div>
-        <div class="tunrow"><select id="patSel2" class="tunsel" aria-label="Tuning to work on"></select><p class="patinfo" id="patInfo"></p></div>
+        <div class="ipanel" id="ipanel" hidden>
+          <div class="cgrid igrid" id="igrid"></div>
+          <div class="cactions iactions"><button type="button" class="ghost" id="iReset">Clear readings</button><p class="note-line" id="iNote"></p></div>
+        </div>
+        <div class="tunrow"><select id="instSel" class="tunsel" aria-label="Instrument to tune" hidden></select><select id="patSel2" class="tunsel" aria-label="Tuning to work on"></select><p class="patinfo" id="patInfo"></p></div>
         <p class="note-line" id="setMsg" hidden></p>
       </div>
       </div>
@@ -923,6 +937,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
       <div class="field" id="apkField"><span class="lab">Android app</span>
         <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.2.apk" target="_blank" rel="noopener">Download the Android app · version 6.2</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
+      <div class="field"><span class="lab">My instruments</span><div class="chips" id="myInstChips"></div><p class="note-line">Pick the instruments you tune. The tuner gets a menu to switch between them, and its pages follow the one you tune: chime tiles, Check chime, Sets and Log for chimes; a tile per string for guitar, bass, ukulele, violin, viola and cello; the last notes heard for voice, piano and winds.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
       <div class="field"><span class="lab">Auto-detect starts from</span><div class="chips" id="rootFirstChips"></div></div>
@@ -999,7 +1014,7 @@ const NOTE_S=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 const NOTE_F=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
 const RESP={fast:3,normal:7,stable:14};
 function blankChime(){return {name:"",slots:Array.from({length:6},()=>({tm:null,th:null,meas:null,caps:[]}))};}
-const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:false,focusKeep:false,nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
+const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:false,focusKeep:false,myInst:["chimes"],nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
 
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function load(){
@@ -1010,6 +1025,10 @@ let saveT=0;
 function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},200);}
 
 const S=load();
+// the instruments this workshop tunes (Settings → My instruments)
+if(!Array.isArray(S.myInst)) S.myInst=["chimes"];
+S.myInst=S.myInst.filter(k=>INSTR[k]&&k!=="auto"&&k!=="manual"); if(!S.myInst.length) S.myInst=["chimes"];
+var pagesReady=false;
 // Focus starts off each time the app opens, unless "Keep focus on" is chosen
 if(!S.focusKeep) S.focus=false;
 
@@ -1874,7 +1893,7 @@ function runStep(f,now){
   if(ok){ tun.lock={f:st.mean}; candidate(st.mean); }
   renderRec(now);
 }
-function candidate(f){ recordCapture(f); }
+function candidate(f){ if(S.inst==="chimes") recordCapture(f); else instLive(f,true); }
 function renderRec(now){
   const fill=$("recFill"); let pct=0, txt, good=true;
   if(tun.lock){
@@ -1997,6 +2016,7 @@ function targetFor(nm){
   return {f:mf(nm), pair:null};
 }
 function showReading(f,held,weak,force){
+  if(!held&&!weak&&S.inst!=="chimes") instLive(f,false);
   const now=performance.now(), st=INSTR[S.inst].str, m=69+12*Math.log2(f/S.a4);
   const target=(S.tStr>=0&&st.includes(S.tStr))?mf(S.tStr):targetFor(Math.round(m)).f, c=1200*Math.log2(f/target);
   $("needle").style.left=(50+Math.max(-50,Math.min(50,c)))+"%";
@@ -2651,11 +2671,59 @@ function renderA(){ if(typeof renderHz==="function"&&$("hzList")&&$("hzList").ch
   renderStrings();
 }
 function renderInstr(){
-  $("instChips").innerHTML=Object.keys(INSTR).map(k=>chip(INSTR[k].name,k===S.inst,k)).join("");
+  $("instChips").innerHTML=Object.keys(INSTR).filter(k=>k==="auto"||k==="manual"||k===S.inst||S.myInst.includes(k)).map(k=>chip(INSTR[k].name,k===S.inst,k)).join("");
+  renderMyInst(); applyInstPages();
   const b=band(), man=S.inst==="manual";
   $("fMin").value=Math.round(b.min); $("fMax").value=Math.round(b.max); $("fMin").disabled=!man; $("fMax").disabled=!man;
   $("bandRead").textContent=(S.focus?"Band ":"Band (focus off) ")+Math.round(b.min)+"–"+Math.round(b.max)+" Hz";
   renderStrings();
+}
+function renderMyInst(){
+  const ks=Object.keys(INSTR).filter(k=>k!=="auto"&&k!=="manual");
+  $("myInstChips").innerHTML=ks.map(k=>chip(INSTR[k].name,S.myInst.includes(k),k)).join("");
+  const list=S.myInst.slice(); if(!list.includes(S.inst)) list.unshift(S.inst);
+  $("instSel").innerHTML=list.map(k=>'<option value="'+k+'"'+(k===S.inst?" selected":"")+'>'+INSTR[k].name+'</option>').join("");
+  $("instSel").value=S.inst; $("instSel").hidden=list.length<2;
+}
+/* the pages follow the instrument being tuned: chime tools only for chimes */
+function applyInstPages(){
+  const ch=S.inst==="chimes";
+  $("setsCard").hidden=!ch; $("logCard").hidden=!ch;
+  ["cgrid","chordBox"].forEach(id=>{ if(!ch) $(id).hidden=true; });
+  $("cgrid").hidden=!ch; document.querySelector(".chimes .actwrap").hidden=!ch; document.querySelector(".chimes .maphead").hidden=!ch;
+  $("patSel2").hidden=!ch; $("patInfo").hidden=!ch||!$("patInfo").textContent; $("ipanel").hidden=ch;
+  if(!ch) renderIPanel();
+  if(pagesReady) rebuildPages();
+}
+function iState(c){ return c==null?"":stateOf(c); }
+function renderIPanel(){
+  if(S.inst==="chimes") return;
+  const st=INSTR[S.inst].str, R=tun.iRead||{}, H=tun.iHist||[];
+  let h="";
+  if(st.length){
+    h=st.map((m,i)=>{ const r=R[m], c=r?1200*Math.log2(r.f/mf(m)):null, sel=S.tStr===m;
+      return '<button type="button" class="ctile itile '+iState(c)+(sel?" isel":"")+(tun.iNow===m?" inow":"")+'" data-str="'+m+'" aria-pressed="'+sel+'"><span class="cn">String '+(st.length-i)+(sel?" · held":"")+'</span><b>'+noteLabel(m)+'</b><strong>'+(c==null?"—":sgn(c,DP()))+'</strong><em>'+mf(m).toFixed(2)+' Hz'+(r?'<br>heard '+r.f.toFixed(2)+' Hz':'<br>waiting')+'</em></button>'; }).join("");
+    $("iNote").textContent=S.tStr>=0?"Holding "+noteLabel(S.tStr)+" · tap it again to follow every string":"Play a string · tap a tile to hold that string";
+  } else {
+    h=H.length?H.map(r=>{ const c=1200*Math.log2(r.f/mf(r.m)); return '<div class="ctile itile '+iState(c)+(tun.iNow===r.m?" inow":"")+'"><span class="cn">heard</span><b>'+noteLabel(r.m)+'</b><strong>'+sgn(c,DP())+'</strong><em>'+r.f.toFixed(2)+' Hz</em></div>'; }).join(""):'<p class="note-line iempty">Play a note: the last six notes appear here with how far each is from its pitch.</p>';
+    $("iNote").textContent="Last notes heard, newest first";
+  }
+  $("igrid").innerHTML=h; $("igrid").classList.toggle("istr",!!st.length);
+}
+/* readings for other instruments: live for the current string, and a history of steady notes */
+function instLive(f,steady){
+  if(S.inst==="chimes") return;
+  const st=INSTR[S.inst].str, m0=69+12*Math.log2(f/S.a4);
+  if(!tun.iRead) tun.iRead={}; if(!tun.iHist) tun.iHist=[];
+  if(st.length){
+    const m=(S.tStr>=0&&st.includes(S.tStr))?S.tStr:st.reduce((a,b)=>Math.abs(b-m0)<Math.abs(a-m0)?b:a);
+    tun.iRead[m]={f:f}; tun.iNow=m;
+  } else {
+    const m=Math.round(m0), H=tun.iHist;
+    if(H.length&&H[0].m===m) H[0].f=f; else if(steady){ tun.iHist=[{m:m,f:f}].concat(H.filter(x=>x.m!==m)).slice(0,6); }
+    tun.iNow=m;
+  }
+  const now=performance.now(); if(!tun.iPaint||now-tun.iPaint>120){ tun.iPaint=now; renderIPanel(); }
 }
 function renderStrings(){
   const st=INSTR[S.inst].str; $("strField").hidden=!st.length; if(!st.length) return;
@@ -2715,7 +2783,7 @@ function closeSheet(){ $("sheet").hidden=true; $("gearBtn").focus(); }
 $("gearBtn").addEventListener("click",openSheet);
 $("sheet").addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){ closeSheet(); return; }
-  const g=e.target.closest("[data-go]"); if(g){ closeSheet(); $(g.dataset.go).scrollIntoView({behavior:"smooth",block:"start"}); }
+  const g=e.target.closest("[data-go]"); if(g){ closeSheet(); if($(g.dataset.go).hidden){ setMsg("That page is for chimes: choose Chimes / bells to see it."); return; } $(g.dataset.go).scrollIntoView({behavior:"smooth",block:"start"}); }
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("sheet").hidden) closeSheet(); });
 $("octChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.octPair=b.dataset.v==="1"; renderRecSettings(); renderChimes(); save();});
@@ -2744,7 +2812,20 @@ $("aIn").addEventListener("change",e=>setA4(e.target.value));
 document.querySelectorAll(".fine [data-t]").forEach(b=>b.addEventListener("click",()=>setTol(S.tol+ +b.dataset.t)));
 $("tolIn").addEventListener("change",e=>setTol(e.target.value));
 $("nameChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.flat=b.dataset.v==="f"; renderA(); renderChimes(); renderLast(false); renderSets(); if(tun.last) showReading(tun.last,!!$("tstage").dataset.held,false,true); if(!tun.tone) renderToneBtn(); save();});
-$("instChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.inst=b.dataset.v; S.tStr=-1; if(S.inst!=="manual") S.mode=INSTR[S.inst].mode||"pitch"; renderMode(); renderInstr(); applyFilters(); save(); drawSpectrum(); renderToneBtn();});
+function setInst(k){ S.inst=k; S.tStr=-1; if(S.inst!=="manual") S.mode=INSTR[S.inst].mode||"pitch"; renderMode(); renderInstr(); applyFilters(); save(); drawSpectrum(); renderToneBtn(); }
+$("instChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; setInst(b.dataset.v);});
+$("instSel").addEventListener("change",e=>setInst(e.target.value));
+$("myInstChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-v]"); if(!b) return; const k=b.dataset.v, i=S.myInst.indexOf(k);
+  if(i>=0){ if(S.myInst.length===1){ setMsg("Keep at least one instrument."); return; } S.myInst.splice(i,1); if(S.inst===k) { setInst(S.myInst[0]); return; } }
+  else S.myInst.push(k);
+  renderInstr(); save();
+});
+$("igrid").addEventListener("click",e=>{
+  const t=e.target.closest("[data-str]"); if(!t) return; const m=+t.dataset.str;
+  S.tStr=S.tStr===m?-1:m; renderStrings(); renderIPanel(); save();
+});
+$("iReset").addEventListener("click",()=>{ tun.iRead={}; tun.iHist=[]; renderIPanel(); });
 function setRange(){ let lo=Math.max(20,Math.min(4000,+$("fMin").value||S.tMin)), hi=Math.min(5000,Math.max(lo*1.2,+$("fMax").value||S.tMax)); S.tMin=Math.round(lo); S.tMax=Math.round(hi); renderInstr(); applyFilters(); save(); drawSpectrum(); }
 $("fMin").addEventListener("change",setRange); $("fMax").addEventListener("change",setRange);
 $("strChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.tStr=+b.dataset.v; renderStrings(); tun.hist=[]; save(); if(!tun.tone) renderToneBtn();});
@@ -2768,7 +2849,8 @@ function setTab(t){
   save();
 }
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]"); if(b) setTab(b.dataset.tab);});
-const PAGES=[["tstage","Tuner"],["focusCard","Focus"],["nrCard","Noise"],["refCard","Reference"],["setsCard","Sets"],["logCard","Log"],["hzCard","Hz"]];
+const PAGES_ALL=[["tstage","Tuner"],["focusCard","Focus"],["nrCard","Noise"],["refCard","Reference"],["setsCard","Sets"],["logCard","Log"],["hzCard","Hz"]];
+let PAGES=PAGES_ALL.filter(p=>!$(p[0]).hidden);
 /* ---------- Frequency map: what people connect frequencies with ----------
    ev: M measured physics / standard · S scientific study (often small or early) · H historical tuning standard
        C calculated by a theory · B belief or tradition, no scientific support · X claim, not verified */
@@ -2922,9 +3004,16 @@ $("hzList").addEventListener("click",e=>{ const b=e.target.closest("[data-hz]");
 $("hzTolChips").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.hzTol=+b.dataset.v; renderHz(); if(tun.hzF) paintHzMatch(tun.hzF); save(); });
 $("hzOctChips").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.hzOct=b.dataset.v==="1"; renderHz(); if(tun.hzF) paintHzMatch(tun.hzF); save(); });
 $("hzGrpChips").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.hzGrp[b.dataset.v]=S.hzGrp[b.dataset.v]?0:1; renderHz(); if(tun.hzF) paintHzMatch(tun.hzF); save(); });
+function rebuildPages(){
+  const cur=curPageId();
+  PAGES=PAGES_ALL.filter(p=>!$(p[0]).hidden);
+  $("pageDots").innerHTML=PAGES.map((p,i)=>'<button type="button" data-p="'+i+'" aria-label="'+p[1]+'"><i></i>'+p[1]+'</button>').join("");
+  const i=Math.max(0,PAGES.findIndex(p=>p[0]===cur)), v=$("tunerView"); v.scrollLeft=i*(v.clientWidth+16); tun.lastPage=i; markPage();
+}
 $("pageDots").innerHTML=PAGES.map((p,i)=>'<button type="button" data-p="'+i+'" aria-label="'+p[1]+'"><i></i>'+p[1]+'</button>').join("");
 function curPage(){ const v=$("tunerView"); return Math.round(v.scrollLeft/Math.max(1,v.clientWidth+16)); }
 function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [data-p]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.p===i))); if(PAGES[i]&&PAGES[i][0]==="focusCard") requestAnimationFrame(drawSpectrum); if(PAGES[i]&&PAGES[i][0]==="hzCard") paintHzNow(); if(PAGES[i]&&PAGES[i][0]==="logCard"){ renderLog(); sbSync(); } }
+pagesReady=true;
 $("tunerView").addEventListener("scroll",()=>{ cancelAnimationFrame(tun.pgRaf); tun.pgRaf=requestAnimationFrame(markPage); },{passive:true});
 $("pageDots").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const v=$("tunerView"); v.scrollTo({left:+b.dataset.p*(v.clientWidth+16),behavior:"smooth"}); });
 window.addEventListener("resize",()=>{ const v=$("tunerView"); const i=tun.lastPage||0; v.scrollLeft=i*(v.clientWidth+16); });
