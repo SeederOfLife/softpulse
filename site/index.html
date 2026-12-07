@@ -323,6 +323,10 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 .fine input{min-width:96px;padding:8px 4px;font-size:14px}
 .fine input{width:100%;min-width:0;text-align:center;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:500 15px var(--mono)}
 .focusbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;text-align:left}
+.focuskeep{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:9px 4px;min-height:44px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.focuskeep .fkbox{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center}
+.focuskeep[aria-pressed="true"] .fkbox{background:var(--accent);border-color:var(--accent)}
+.focuskeep[aria-pressed="true"] .fkbox::after{content:"";width:9px;height:5px;border:solid var(--on-accent);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
 .focusbtn em{font:800 15px/1 var(--display);letter-spacing:.08em;font-style:normal}
 .focusbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
@@ -838,6 +842,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
       <section class="card" id="focusCard" aria-label="Frequency focus">
         <h2>Frequency focus</h2>
         <button type="button" class="focusbtn" id="focusBtn" aria-pressed="true"><span id="focusTxt">Listen only inside the band</span><em id="focusState">ON</em></button>
+        <button type="button" class="focuskeep" id="focusKeep" aria-pressed="false"><span class="fkbox" aria-hidden="true"></span><span>Keep focus on when the app opens again</span></button>
         <div class="map">
           <canvas id="spec" aria-label="Live spectrum with the focus band highlighted"></canvas>
           <div class="maphead"><span class="note-line" id="bandRead"></span><span class="note-line">Drag across to set the band</span></div>
@@ -927,7 +932,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.1.apk" target="_blank" rel="noopener">Download the Android app · version 6.1</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.2.apk" target="_blank" rel="noopener">Download the Android app · version 6.2</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -1005,7 +1010,7 @@ const NOTE_S=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 const NOTE_F=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
 const RESP={fast:3,normal:7,stable:14};
 function blankChime(){return {name:"",slots:Array.from({length:6},()=>({tm:null,th:null,meas:null,caps:[]}))};}
-const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:true,nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
+const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:false,focusKeep:false,nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
 
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function load(){
@@ -1016,6 +1021,8 @@ let saveT=0;
 function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},200);}
 
 const S=load();
+// Focus starts off each time the app opens, unless "Keep focus on" is chosen
+if(!S.focusKeep) S.focus=false;
 
 function groupStarts(id){const m=METERS[id]; const out=[]; let p=0; m.g.forEach(n=>{out.push(p); p+=n;}); return out;}
 function defaultStates(id){const m=METERS[id]; const st=Array(m.b).fill("B"); groupStarts(id).forEach((p,i)=>{st[p]=i===0?"A":"a";}); return st;}
@@ -2669,6 +2676,7 @@ function renderFocus(){
   $("focusBtn").setAttribute("aria-pressed",String(!!S.focus));
   $("focusState").textContent=S.focus?"ON":"OFF";
   $("focusTxt").textContent=S.focus?"Focus: only the selected band":"Focus off: full range 27–4200 Hz";
+  $("focusKeep").setAttribute("aria-pressed",String(!!S.focusKeep));
 }
 function renderSide(){
   document.querySelectorAll("#nrSide [data-v]").forEach(b=>b.setAttribute("aria-pressed",String(S.nr===b.dataset.v)));
@@ -2751,6 +2759,7 @@ $("instChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]")
 function setRange(){ let lo=Math.max(20,Math.min(4000,+$("fMin").value||S.tMin)), hi=Math.min(5000,Math.max(lo*1.2,+$("fMax").value||S.tMax)); S.tMin=Math.round(lo); S.tMax=Math.round(hi); renderInstr(); applyFilters(); save(); drawSpectrum(); }
 $("fMin").addEventListener("change",setRange); $("fMax").addEventListener("change",setRange);
 $("strChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.tStr=+b.dataset.v; renderStrings(); tun.hist=[]; save(); if(!tun.tone) renderToneBtn();});
+$("focusKeep").addEventListener("click",()=>{ S.focusKeep=!S.focusKeep; renderFocus(); save(); });
 $("focusBtn").addEventListener("click",()=>{ S.focus=!S.focus; renderFocus(); renderInstr(); applyFilters(); save(); drawSpectrum(); });
 $("nrChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.nr=b.dataset.v; renderNR(); save();});
 $("respChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.resp=b.dataset.v; renderNR(); save();});
