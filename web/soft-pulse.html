@@ -915,7 +915,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-5.9.apk" target="_blank" rel="noopener">Download the Android app · version 5.9</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.0.apk" target="_blank" rel="noopener">Download the Android app · version 6.0</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -1453,16 +1453,39 @@ function micBlocked(){
   $("micTxt").textContent="The microphone isn't available. In the Soft Pulse app, allow the microphone when Android asks (or in Settings › Apps › Soft Pulse › Permissions). In a web browser it may be blocked; you can still analyze a recording in Reference & tolerance.";
   $("micMsg").hidden=false; setStatus("idle","Microphone not available");
 }
+function micPaused(){
+  $("micTxt").textContent="Listening paused while you were in another app. Tap anywhere to listen again.";
+  $("micMsg").hidden=false; setStatus("idle","Paused · tap anywhere to listen again");
+}
+function rebuildAudio(){
+  try{ stopTuner(); }catch(e){}
+  try{ if(ctx&&ctx.state!=="closed") ctx.close(); }catch(e){}
+  ctx=null; tun.an=null; tun.wbuf=null; tun.ctxStill=0; tun.ctxDead=false;
+  tunerChain();
+}
+/* bring the microphone back: after another app (WhatsApp, Telegram…) had it, or with any tap */
+function micRevive(){
+  if(S.tab!=="tuner"||document.hidden||tun.starting) return;
+  initAudio();
+  if(ctx.state==="closed"||tun.ctxDead) rebuildAudio();
+  try{ if(ctx.state!=="running") ctx.resume(); }catch(e){}
+  startMic();
+}
 async function startMic(){
   if(tun.starting) return; tun.starting=true;
   try{
     tunerChain(); stopSource();
     try{ if(ctx.state!=="running") await ctx.resume(); }catch(e){}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("none");
-    tun.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const req=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    tun.stream=await Promise.race([req,new Promise((ok,no)=>setTimeout(()=>no(new Error("timeout")),5000))])
+      .catch(e=>{ req.then(st=>st.getTracks().forEach(t=>t.stop())).catch(()=>{}); throw e; });
     if(S.tab!=="tuner"){ stopSource(); return; }
-    attach(ctx.createMediaStreamSource(tun.stream)); tun.everOK=true; tun.same=0; tun.mutedSince=0; beginTuner("Listening");
-  }catch(e){ micBlocked(); }
+    attach(ctx.createMediaStreamSource(tun.stream)); tun.everOK=true; tun.same=0; tun.mutedSince=0; tun.ctxStill=0; beginTuner("Listening");
+  }catch(e){
+    // the microphone is busy or not handed back yet (another app had it): not blocked, just paused
+    if(tun.everOK&&e&&(e.message==="timeout"||e.name==="NotReadableError"||e.name==="AbortError"||e.name==="InvalidStateError")) micPaused(); else micBlocked();
+  }
   finally{ tun.starting=false; }
 }
 async function startFile(file){
@@ -1500,6 +1523,7 @@ function tunerFrame(ts){
     if(tun.stream && tun.stream.getAudioTracks().some(t=>t.readyState==="ended")){ startMic(); return; }
   }
   if(ctx.state!=="running"){ setStatus("idle","Tap anywhere to start listening"); }
+  else if(tun.stream&&!$("micMsg").hidden&&$("micTxt").textContent.startsWith("Listening paused")){ $("micMsg").hidden=true; setStatus("idle","Listening"); }
   else if(ts-lastAna>=(S.mode==="peak"?45:35)){ lastAna=ts; analyse(); }
   flowStep(ts);
   drawSpectrum();
@@ -1511,7 +1535,13 @@ setInterval(()=>{
     const now=performance.now();
     if(!tun.on){ if(tun.everOK) startMic(); return; }
     if(now-(tun.beat||0)>2000){ cancelAnimationFrame(tun.raf); tun.raf=requestAnimationFrame(tunerLoop); }
-    if(ctx&&ctx.state!=="running"){ try{ctx.resume();}catch(e){} }
+    if(ctx&&ctx.state!=="running"){
+      try{ctx.resume();}catch(e){}
+      if(!tun.susSince) tun.susSince=now; else if(now-tun.susSince>3000&&tun.stream) micPaused();
+    } else {
+      tun.susSince=0;
+      if(tun.stream){ if(ctx.currentTime===tun.ctxT){ if(++tun.ctxStill>=2){ tun.ctxDead=true; micRevive(); return; } } else tun.ctxStill=0; tun.ctxT=ctx.currentTime; }
+    }
     if(tun.stream){
       const tr=tun.stream.getAudioTracks()[0];
       if(!tr||tr.readyState==="ended"){ startMic(); return; }
@@ -1524,11 +1554,20 @@ setInterval(()=>{
     }
   }catch(e){}
 },1500);
-document.addEventListener("pointerdown",()=>{ if(ctx&&ctx.state!=="running"){ try{ctx.resume();}catch(e){} } },true);
+document.addEventListener("pointerdown",()=>{
+  if(ctx&&ctx.state!=="running"){ try{ctx.resume();}catch(e){} }
+  if(S.tab==="tuner"&&tun.everOK&&(!tun.on||!ctx||ctx.state!=="running"||tun.ctxDead||!$("micMsg").hidden)&&!tun.starting&&!(tun.src&&!tun.stream)) micRevive();
+},true);
+/* coming back to the app: try again by itself, a few times, while Android hands the microphone back */
+function onReturn(){
+  if(document.hidden||S.tab!=="tuner") return;
+  [300,1500,4000].forEach(ms=>setTimeout(()=>{ if(!document.hidden&&S.tab==="tuner"&&(!tun.on||(ctx&&ctx.state!=="running"))) micRevive(); },ms));
+}
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){ if(tun.on&&tun.stream) stopTuner(); }
-  else if(S.tab==="tuner"&&!tun.on) startMic();
+  else onReturn();
 });
+window.addEventListener("pageshow",onReturn); window.addEventListener("focus",onReturn); document.addEventListener("resume",onReturn);
 
 /* FFT + McLeod pitch method */
 const fftCache={};
