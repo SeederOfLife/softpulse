@@ -591,8 +591,8 @@ html[data-tab="tuner"] .topctl .gear,html[data-tab="tuner"] .topctl .themebtn{wi
 html[data-tab="tuner"] .topctl .gear svg{width:19px;height:19px}
 html[data-tab="tuner"] .tstage .thead{display:none}
 html[data-tab="tuner"] .tstage .recrow,html[data-tab="tuner"] .tstage .chimes .maphead{display:none}
-html[data-tab="tuner"] .pagedots{flex-wrap:nowrap;gap:2px}
-html[data-tab="tuner"] .pagedots button{font-size:10px;padding:3px 5px;gap:4px}
+html[data-tab] .pagedots{flex-wrap:nowrap;gap:2px}
+html[data-tab] .pagedots button{font-size:10px;padding:3px 5px;gap:4px}
 .pagedots{display:none}
 html[data-tab="tuner"],html[data-tab="tuner"] body{height:100%;overflow:hidden}
 html[data-tab="tuner"] .wrap{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-block:8px 6px;position:relative;box-sizing:border-box}
@@ -600,7 +600,7 @@ html[data-tab="tuner"] .top{position:absolute;top:8px;right:16px;right:max(16px,
 html[data-tab="tuner"] .top .ttl{display:none}
 html[data-tab="tuner"] .tabs{margin-bottom:4px;padding:3px;align-self:flex-start}
 html[data-tab="tuner"] .tab{padding:7px 16px;font-size:15px}
-html[data-tab="tuner"] .pagedots{display:flex;justify-content:center;gap:2px;flex-wrap:nowrap;margin-bottom:6px;overflow:hidden}
+html[data-tab] .pagedots{display:flex;justify-content:center;gap:2px;flex-wrap:nowrap;margin-bottom:6px;overflow:hidden}
 .pagedots button{border:0;background:transparent;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-radius:999px}
 .pagedots button i{width:7px;height:7px;border-radius:50%;background:var(--line);display:block}
 .pagedots button[aria-current="true"]{color:var(--ink)}
@@ -610,6 +610,18 @@ html[data-tab="tuner"] #tunerView::-webkit-scrollbar{display:none}
 html[data-tab="tuner"] #tunerView .rack{display:contents}
 html[data-tab="tuner"] #tunerView>.tstage,html[data-tab="tuner"] #tunerView .rack>.card{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;box-sizing:border-box;min-width:0}
 html[data-tab="tuner"] #tunerView .rack>.card{overflow-y:auto;align-content:start}
+/* the metronome is paged like the tuner: swipe between Beat, Timer, Rhythm, Sounds, Scales, Fifths */
+html[data-tab="tuner"] #metroDots,html[data-tab="metro"] #pageDots{display:none!important}
+html[data-tab="metro"],html[data-tab="metro"] body{height:100%;overflow:hidden}
+html[data-tab="metro"] .wrap{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-block:8px 6px;position:relative;box-sizing:border-box}
+html[data-tab="metro"] .top{position:absolute;top:8px;right:16px;right:max(16px,env(safe-area-inset-right,0px));margin:0}
+html[data-tab="metro"] .top .ttl{display:none}
+html[data-tab="metro"] .tabs{margin-bottom:4px;padding:3px;align-self:flex-start}
+html[data-tab="metro"] .tab{padding:7px 16px;font-size:15px}
+html[data-tab="metro"] #metroView{flex:1;min-height:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html[data-tab="metro"] #metroView::-webkit-scrollbar{display:none}
+html[data-tab="metro"] #metroView .rack{display:contents}
+html[data-tab="metro"] #metroView>.stage,html[data-tab="metro"] #metroView .rack>.card{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;box-sizing:border-box;min-width:0;overflow-y:auto;align-content:start}
 html[data-tab="tuner"] .tstage{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:12px 14px;position:relative}
 html[data-tab="tuner"] .tstage .nname{font-size:52px;font-size:clamp(52px,11vh,150px)}
 html[data-tab="tuner"] .tstage .devbig b{font-size:36px;font-size:clamp(36px,7.6vh,112px)}
@@ -655,7 +667,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
   .tab{padding:6px 14px;font-size:14px}
   #tunerView.app{grid-template-columns:minmax(0,1fr)}
   html[data-tab="tuner"] .tstage,.tstage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:18px;row-gap:8px;padding:10px 14px;align-items:start}
-  html[data-tab="tuner"] .pagedots{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0}
+  html[data-tab] .pagedots{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0}
   html[data-tab="tuner"] .tcolR{grid-row:1 / span 8}
   html[data-tab="tuner"] .tstage .chimes{border-top:0;padding-top:0}
   html[data-tab="tuner"] .cgrid{grid-auto-rows:auto}
@@ -709,20 +721,21 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
   html[data-tab="tuner"] .topctl .gear svg{width:17px;height:17px}
 }
 @media (orientation:landscape) and (max-height:540px) and (max-width:900px){
-  html[data-tab="tuner"] .pagedots{left:180px;transform:none;gap:2px}
-  html[data-tab="tuner"] .pagedots button{padding:4px 3px;font-size:10px;letter-spacing:.02em}
+  html[data-tab] .pagedots{left:180px;transform:none;gap:2px}
+  html[data-tab="metro"] .pagedots{left:236px}
+  html[data-tab] .pagedots button{padding:4px 3px;font-size:10px;letter-spacing:.02em}
 }
 @media (orientation:landscape) and (max-height:540px) and (max-width:760px){
-  html[data-tab="tuner"] .pagedots button:not([aria-current="true"]){font-size:0;gap:0}
+  html[data-tab] .pagedots button:not([aria-current="true"]){font-size:0;gap:0}
 }
 @media (max-width:460px){
-  html[data-tab="tuner"] .pagedots{gap:0}
-  html[data-tab="tuner"] .pagedots button{padding:4px 4px;font-size:10px;letter-spacing:.03em;gap:4px}
-  html[data-tab="tuner"] .pagedots button i{width:6px;height:6px}
-  html[data-tab="tuner"] .pagedots button[aria-current="true"] i{width:14px}
+  html[data-tab] .pagedots{gap:0}
+  html[data-tab] .pagedots button{padding:4px 4px;font-size:10px;letter-spacing:.03em;gap:4px}
+  html[data-tab] .pagedots button i{width:6px;height:6px}
+  html[data-tab] .pagedots button[aria-current="true"] i{width:14px}
 }
 @media (max-width:370px){
-  html[data-tab="tuner"] .pagedots button{padding:4px 3px;font-size:9px;letter-spacing:.01em}
+  html[data-tab] .pagedots button{padding:4px 3px;font-size:9px;letter-spacing:.01em}
 }
 @media (max-width:620px){
   .tstatus{flex-wrap:wrap;row-gap:5px}
@@ -771,9 +784,10 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
   </div>
   <nav class="tabs" role="tablist" aria-label="Tools"><button class="tab" role="tab" id="tabTuner" data-tab="tuner">Tuner</button><button class="tab" role="tab" id="tabMetro" data-tab="metro"><span class="tl-long">Metronome</span><span class="tl-short">Metro</span></button></nav>
   <nav class="pagedots" id="pageDots" aria-label="Tuner pages"></nav>
+  <nav class="pagedots" id="metroDots" aria-label="Metronome pages"></nav>
 
   <main class="app" id="metroView">
-    <section class="stage" aria-label="Metronome">
+    <section class="stage mstage" id="mstage" aria-label="Metronome">
       <div class="readout">
         <div class="bpmrow">
           <button class="round" id="down" aria-label="Slower by 1 BPM">−</button>
@@ -803,7 +817,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     </section>
 
     <div class="rack">
-      <section class="card" aria-label="Practice timer">
+      <section class="card" id="timerCard" aria-label="Practice timer">
         <h2>Practice timer</h2>
         <div class="tview">
           <div class="tnum" id="tNum">05:00</div>
@@ -815,7 +829,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
         <div class="done" id="done" hidden></div>
       </section>
 
-      <section class="card" aria-label="Rhythm settings">
+      <section class="card" id="rhythmCard" aria-label="Rhythm settings">
         <h2>Rhythm</h2>
         <div class="field"><span class="lab">Style</span><div class="chips" id="styles"></div></div>
         <div class="field"><span class="lab">Time signature</span><div class="chips" id="meters"></div></div>
@@ -826,7 +840,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
         </div>
       </section>
 
-      <section class="card" aria-label="Sounds">
+      <section class="card" id="soundsCard" aria-label="Sounds">
         <h2>Sounds</h2>
         <div class="field" id="sounds"></div>
         <label class="toggle" id="hearWrap"><input type="checkbox" id="hearSub"> Play the subdivisions too</label>
@@ -3319,7 +3333,7 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   $("sfHeard").addEventListener("click",e=>{ const b=e.target.closest("[data-pc]"); if(!b) return; const p=+b.dataset.pc; if(sf.excl.has(p)) sf.excl.delete(p); else sf.excl.add(p); sf.sel=null; renderSf(); });
   $("sfMatches").addEventListener("click",e=>{
     if(e.target.id==="sfToCof"){ const c=sf.sel||matches()[0]; if(!c) return; const maj=MAJFAM.has(c.si), arr=maj?MAJ:MIN, k=arr.findIndex(n=>pcOf(n)===c.r);
-      selectKey(k<0?0:k,!maj); $("cofCard").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+      selectKey(k<0?0:k,!maj); if(window.goMetroPage) goMetroPage("cofCard"); return; }
     const b=e.target.closest("[data-si]"); if(!b) return; const r=+b.dataset.r, si=+b.dataset.si;
     sf.sel=(sf.sel&&sf.sel.r===r&&sf.sel.si===si)?null:{r:r,si:si,outN:0,miss:0}; if(sf.sel){ const m=matches().find(x=>x.r===r&&x.si===si); if(m) sf.sel=m; } renderSf();
   });
@@ -3329,6 +3343,20 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   drawCof(); renderCofInfo(); renderLesson(); newQuiz(); renderSf(); renderSfBtn();
 })();
 pagesReady=true;
+/* metronome pages */
+const MPAGES=[["mstage","Beat"],["timerCard","Timer"],["rhythmCard","Rhythm"],["soundsCard","Sounds"],["sfCard","Scales"],["cofCard","Fifths"]];
+let mLast=0;
+$("metroDots").innerHTML=MPAGES.map((p,i)=>'<button type="button" data-p="'+i+'" aria-label="'+p[1]+'"><i></i>'+p[1]+'</button>').join("");
+function mCur(){ const v=$("metroView"); return Math.round(v.scrollLeft/Math.max(1,v.clientWidth+16)); }
+function mMark(){ const i=mCur(); document.querySelectorAll("#metroDots [data-p]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.p===i))); }
+function goMetroPage(id){ const v=$("metroView"), i=Math.max(0,MPAGES.findIndex(p=>p[0]===id)); v.scrollTo({left:i*(v.clientWidth+16),behavior:"smooth"}); }
+window.goMetroPage=goMetroPage;
+let mRaf=0;
+$("metroView").addEventListener("scroll",()=>{ cancelAnimationFrame(mRaf); mRaf=requestAnimationFrame(mMark); },{passive:true});
+$("metroView").addEventListener("scrollend",()=>{ mLast=mCur(); });
+$("metroDots").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; goMetroPage(MPAGES[+b.dataset.p][0]); });
+window.addEventListener("resize",()=>{ const v=$("metroView"); v.scrollLeft=mLast*(v.clientWidth+16); });
+mMark();
 $("tunerView").addEventListener("scroll",()=>{ cancelAnimationFrame(tun.pgRaf); tun.pgRaf=requestAnimationFrame(markPage); },{passive:true});
 $("pageDots").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const v=$("tunerView"); v.scrollTo({left:+b.dataset.p*(v.clientWidth+16),behavior:"smooth"}); });
 window.addEventListener("resize",()=>{ const v=$("tunerView"); const i=tun.lastPage||0; v.scrollLeft=i*(v.clientWidth+16); });
