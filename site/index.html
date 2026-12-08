@@ -90,6 +90,18 @@ button{cursor:pointer}
 .cofnotes,.cofchords{display:flex;flex-wrap:wrap;gap:6px}
 .cofchords .chip small{display:block;font-size:10px;color:var(--muted)}
 .cofplays{display:flex;flex-wrap:wrap;gap:6px}
+.cofgtr .gcard{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--sunk);border-radius:12px;padding:10px 14px}
+.gdg{width:150px;height:170px;flex:none}
+.gdg .gst,.gdg .gfr{stroke:var(--muted);stroke-width:1.3}.gdg .gnut{stroke:var(--ink);stroke-width:5}
+.gdg .gdot{fill:var(--accent)}.gdg .go{fill:none;stroke:var(--ink);stroke-width:1.6}
+.gdg .gx{fill:var(--muted);font:700 14px var(--body);text-anchor:middle;dominant-baseline:central}
+.gdg .gbase{fill:var(--muted);font:600 11px var(--mono);dominant-baseline:central}
+.gdg .gnn{fill:var(--muted);font:600 9.5px var(--mono);text-anchor:middle}
+.gtxt{display:grid;gap:4px;min-width:140px}.gtxt b{font:800 30px/1 var(--display)}.gtxt span{font-size:13px;color:var(--muted)}.gtxt .gnotes{font:600 13px var(--mono);color:var(--ink)}
+.gtxt .ghost{justify-self:start;margin-top:4px}
+.cofmore{display:grid;gap:8px}.cofgrp{display:grid;gap:4px}.cofgrp>small{font-size:11px;color:var(--muted);font-weight:700}
+.chip.mini{padding:3px 9px;font-size:12px;min-height:0}
+#cofInfo .chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
 .cofsub{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .cofsel{max-width:220px}
 .coftrans{font-size:14px;margin-top:6px}
@@ -1041,7 +1053,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.3.apk" target="_blank" rel="noopener">Download the Android app · version 6.3</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.4.apk" target="_blank" rel="noopener">Download the Android app · version 6.4</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><span class="lab">My instruments</span><div class="chips" id="myInstChips"></div><p class="note-line">Pick the instruments you tune. The tuner gets a menu to switch between them, and its pages follow the one you tune: chime tiles, Check chime, Sets and Log for chimes; a tile per string for guitar, bass, ukulele, violin, viola and cello; the last notes heard for voice, piano and winds.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
@@ -3170,6 +3182,55 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
     $("cof").innerHTML=h;
   }
   function chordMidis(semis){ const base=48+keyRoot(); return semis.map(s=>base+12+s-12); }
+  /* ---------- guitar chords: shapes, diagrams and the chords that fit a key ---------- */
+  const QIV={"":[0,4,7],m:[0,3,7],"7":[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],"°":[0,3,6],"ø7":[0,3,6,10],sus2:[0,2,7],sus4:[0,5,7],"+":[0,4,8]};
+  const GTR=[40,45,50,55,59,64];
+  // open chords (strings low E → high E, -1 = not played)
+  const OPEN={"0":[-1,3,2,0,1,0],"0|7":[-1,3,2,3,1,0],"0|maj7":[-1,3,2,0,0,0],"7":[3,2,0,0,0,3],"7|7":[3,2,0,0,0,1],"7|maj7":[3,2,0,0,0,2],
+    "2":[-1,-1,0,2,3,2],"2|7":[-1,-1,0,2,1,2],"2|maj7":[-1,-1,0,2,2,2],"2|m":[-1,-1,0,2,3,1],"2|m7":[-1,-1,0,2,1,1],"2|sus4":[-1,-1,0,2,3,3],"2|sus2":[-1,-1,0,2,3,0],
+    "5|maj7":[-1,-1,3,2,1,0],"11|7":[-1,2,1,2,0,2]};
+  // movable shapes: root on the low E string (E shape) or on the A string (A shape), frets above the barre
+  const ESH={"":[0,2,2,1,0,0],m:[0,2,2,0,0,0],"7":[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,-1,1,1,0,-1],sus4:[0,2,2,2,0,0]};
+  const ASH={"":[-1,0,2,2,2,0],m:[-1,0,2,2,1,0],"7":[-1,0,2,0,2,0],m7:[-1,0,2,0,1,0],maj7:[-1,0,2,1,2,0],sus2:[-1,0,2,2,0,0],sus4:[-1,0,2,2,3,0],"°":[-1,0,1,2,1,-1],"ø7":[-1,0,1,0,1,-1],"+":[-1,0,3,2,2,-1]};
+  function shapeFor(root,q){
+    const o=OPEN[root+(q?"|"+q:"")]; if(o) return {fr:o,barre:0};
+    const c=[];
+    if(ESH[q]){ const f=(root-4+12)%12; c.push({fr:ESH[q].map(x=>x<0?-1:x+f),barre:f}); }
+    if(ASH[q]){ const f=(root-9+12)%12; c.push({fr:ASH[q].map(x=>x<0?-1:x+f),barre:f}); }
+    c.sort((a,b)=>a.barre-b.barre); return c[0]||null;
+  }
+  function chordObj(root,q,name,role){ return {root:root,q:q,name:name,role:role,pcs:QIV[q].map(v=>(root+v)%12)}; }
+  function diagram(sh){
+    const fr=sh.fr, used=fr.filter(x=>x>0), lo=used.length?Math.min.apply(null,used):1, hi=used.length?Math.max.apply(null,used):1, base=hi<=4?1:lo, W=150, H=170, x0=22, dx=21, y0=34, dy=26;
+    let h='<svg viewBox="0 0 '+W+' '+H+'" class="gdg" role="img" aria-label="Chord diagram">';
+    for(let f=0;f<=5;f++) h+='<line x1="'+x0+'" y1="'+(y0+f*dy)+'" x2="'+(x0+5*dx)+'" y2="'+(y0+f*dy)+'" class="'+(f===0&&base===1?"gnut":"gfr")+'"/>';
+    for(let st=0;st<6;st++) h+='<line x1="'+(x0+st*dx)+'" y1="'+y0+'" x2="'+(x0+st*dx)+'" y2="'+(y0+5*dy)+'" class="gst"/>';
+    if(base>1) h+='<text x="'+(x0+5*dx+8)+'" y="'+(y0+dy/2)+'" class="gbase">'+base+'fr</text>';
+    if(sh.barre>0){ const on=fr.map((x,i)=>x===sh.barre?i:-1).filter(i=>i>=0); if(on.length>=2){ const a=Math.min.apply(null,on), b=Math.max.apply(null,on), y=y0+(sh.barre-base+0.5)*dy; h+='<rect x="'+(x0+a*dx-7)+'" y="'+(y-7)+'" width="'+((b-a)*dx+14)+'" height="14" rx="7" class="gdot"/>'; } }
+    fr.forEach((x,st)=>{ const cx=x0+st*dx; if(x<0) h+='<text x="'+cx+'" y="'+(y0-10)+'" class="gx">×</text>'; else if(x===0) h+='<circle cx="'+cx+'" cy="'+(y0-12)+'" r="5" class="go"/>'; else h+='<circle cx="'+cx+'" cy="'+(y0+(x-base+0.5)*dy)+'" r="8" class="gdot"/>'; });
+    fr.forEach((x,st)=>{ if(x>=0) h+='<text x="'+(x0+st*dx)+'" y="'+(y0+5*dy+16)+'" class="gnn">'+pcName(GTR[st]+x)+'</text>'; });
+    return h+'</svg>';
+  }
+  function keyChords(){
+    const mi=cof.minor, r=keyRoot(), names=keyNames(), iv=mi?MINIV:MAJIV, rom=mi?RMIN:RMAJ, tri=triads(names,iv);
+    const sp=pc=>NOTE_F[(pc+12)%12];   // ♭II, ♭VI, ♭VII are flat degrees: flat names
+    const qOf=n=>n.endsWith("°")?"°":n.endsWith("m")?"m":n.endsWith("+")?"+":"";
+    const base=tri.map((t,d)=>{ const q=qOf(t.name); return chordObj((r+iv[d])%12,q,t.name,rom[d]); });
+    const sev7=mi?["m7","ø7","maj7","m7","m7","maj7","7"]:["maj7","m7","m7","maj7","7","m7","ø7"];
+    const rom7=mi?["i7","iiø7","IIImaj7","iv7","v7","VImaj7","VII7"]:["Imaj7","ii7","iii7","IVmaj7","V7","vi7","viiø7"];
+    const sev=sev7.map((q,d)=>chordObj((r+iv[d])%12,q,names[d]+q,rom7[d]));
+    const col=[chordObj(r,"sus2",names[0]+"sus2","I sus2"),chordObj(r,"sus4",names[0]+"sus4","I sus4"),chordObj((r+7)%12,"sus4",names[4]+"sus4","V sus4"),chordObj((r+5)%12,"sus2",names[3]+"sus2","IV sus2")];
+    const bor=mi?[chordObj((r+7)%12,"",names[4],"V · major dominant, the strong pull home"),chordObj((r+7)%12,"7",names[4]+"7","V7 · from harmonic minor"),chordObj((r+5)%12,"",names[3],"IV · dorian colour"),chordObj((r+1)%12,"",sp(r+1),"♭II · Neapolitan")]
+      :[chordObj((r+2)%12,"7",names[1]+"7","V7/V · leads to the V"),chordObj((r+4)%12,"7",names[2]+"7","V7/vi · leads to the vi"),chordObj((r+5)%12,"m",names[3]+"m","iv · borrowed from the minor"),chordObj((r+10)%12,"",sp(r+10),"♭VII · rock and folk favourite"),chordObj((r+8)%12,"",sp(r+8),"♭VI · cinematic lift"),chordObj((r+9)%12,"7",names[5]+"7","V7/ii · leads to the ii")];
+    return {base:base,groups:[["Sevenths",sev],["Colours",col],["Borrowed and leading chords",bor]]};
+  }
+  function showChord(c){
+    cof.cur=c; const sh=shapeFor(c.root,c.q);
+    $("cofGtr").innerHTML='<div class="gcard">'+(sh?diagram(sh):'')+'<div class="gtxt"><b>'+c.name+'</b><span>'+c.role+'</span><span class="gnotes">'+c.pcs.map(pcName).join(" · ")+'</span><button type="button" class="ghost" data-strum="1">Strum it</button></div></div>'+
+      (cof.withNote!=null?'<p class="note-line">Chords of this key with '+pcName(cof.withNote)+': '+cof.allChords.filter((x,j,a)=>x.pcs.includes(cof.withNote)&&a.findIndex(y=>y.name===x.name)===j).map(x=>'<button type="button" class="chip mini" data-cc="'+cof.allChords.indexOf(x)+'">'+x.name+'</button>').join(" ")+'</p>':'');
+    document.querySelectorAll("#cofInfo [data-chord],#cofInfo [data-cc]").forEach(b=>{ const x=b.dataset.chord!=null?cof.kc.base[+b.dataset.chord]:cof.allChords[+b.dataset.cc]; b.setAttribute("aria-pressed",String(x===c)); });
+  }
+  function strum(c){ const sh=shapeFor(c.root,c.q); if(!sh) return; const ms=sh.fr.map((x,i)=>x<0?null:GTR[i]+x).filter(x=>x!=null); playSeq(ms.map((m,j)=>({m:[m],d:0.045,hold:40,g:0.16})).concat([{m:[],d:0.1}])); }
   function renderCofInfo(){
     const i=cof.k, mi=cof.minor, ton=mi?MIN[i]:MAJ[i], names=keyNames(), iv=mi?MINIV:MAJIV, ch=triads(names,iv), rom=mi?RMIN:RMAJ;
     const enh=i===6?(mi?" · sounds the same as E♭ minor (6 flats)":" · sounds the same as G♭ major (6 flats)"):"";
@@ -3181,8 +3242,12 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
       '<p class="note-line">Clockwise: '+cw+' (one more ♯ or one fewer ♭) · counter-clockwise: '+ccw+'</p>'+
       '<div class="cofnotes">'+names.map((n,d)=>'<button type="button" class="chip" data-note="'+d+'">'+n+'</button>').join("")+'</div>'+
       '<div class="cofchords">'+ch.map((c,d)=>'<button type="button" class="chip" data-chord="'+d+'">'+c.name+'<small>'+rom[d]+'</small></button>').join("")+'</div>'+
-      '<div class="cofplays"><button type="button" class="ghost" data-play="scale">Play the scale</button>'+progs.map((p,j)=>'<button type="button" class="ghost" data-prog="'+j+'">'+p[0]+'</button>').join("")+'</div>';
+      '<div class="cofplays"><button type="button" class="ghost" data-play="scale">Play the scale</button>'+progs.map((p,j)=>'<button type="button" class="ghost" data-prog="'+j+'">'+p[0]+'</button>').join("")+'</div>'+
+      '<div class="cofgtr" id="cofGtr"></div>';
     cof.progs=progs; cof.ch=ch;
+    const kc=keyChords(); cof.kc=kc; cof.allChords=kc.base.concat(...kc.groups.map(g=>g[1])); cof.withNote=null;
+    $("cofInfo").insertAdjacentHTML("beforeend",'<div class="cofmore"><span class="lab">More chords that fit</span>'+kc.groups.map(g=>'<div class="cofgrp"><small>'+g[0]+'</small><div class="cofchords">'+g[1].map(x=>'<button type="button" class="chip" data-cc="'+cof.allChords.indexOf(x)+'">'+x.name+'<small>'+x.role.split(" · ")[0]+'</small></button>').join("")+'</div></div>').join("")+'<p class="note-line">Tap any chord to see it on the guitar and hear it; tap a note above to find the chords that contain it.</p></div>');
+    showChord(kc.base[0]);
     renderTools();
   }
   function renderTools(){
@@ -3206,8 +3271,11 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   $("cofInfo").addEventListener("click",e=>{
     const n=e.target.closest("[data-note]"), c=e.target.closest("[data-chord]"), p=e.target.closest("[data-play]"), g=e.target.closest("[data-prog]");
     const base=60+keyRoot(), iv=cof.minor?MINIV:MAJIV;
-    if(n) playSeq([{m:[base+iv[+n.dataset.note]],d:0.6}]);
-    if(c) playSeq([{m:chordMidis(cof.ch[+c.dataset.chord].semis),d:1}]);
+    const cc=e.target.closest("[data-cc]"), sm=e.target.closest("[data-strum]");
+    if(n){ playSeq([{m:[base+iv[+n.dataset.note]],d:0.6}]); cof.withNote=(keyRoot()+iv[+n.dataset.note])%12; const first=cof.allChords.find(x=>x.pcs.includes(cof.withNote)); showChord(first||cof.cur); }
+    if(c){ playSeq([{m:chordMidis(cof.ch[+c.dataset.chord].semis),d:1}]); showChord(cof.kc.base[+c.dataset.chord]); }
+    if(cc){ const x=cof.allChords[+cc.dataset.cc]; showChord(x); strum(x); }
+    if(sm&&cof.cur) strum(cof.cur);
     if(p) playSeq(iv.concat([12]).map(v=>({m:[base+v],d:0.32})));
     if(g) playSeq(cof.progs[+g.dataset.prog][1].map(d=>({m:chordMidis(cof.ch[d].semis),d:0.9})));
   });
