@@ -34,4 +34,12 @@ for f in ['index.html']+files[1:]: h.update(open('site/'+f,'rb').read())
 sw=open('tools/sw.template.js').read().replace('__VER__',h.hexdigest()[:12]).replace('__FILES__',repr(files).replace("'",'"'))
 open('site/sw.js','w').write(sw)
 PY
+# the newest app version, read by the app's update check
+python3 - <<'PY'
+import glob, json, os, re
+apks=sorted(glob.glob('site/SoftPulse-*.apk'))
+if apks:
+    f=os.path.basename(apks[-1]); v=re.search(r'SoftPulse-([\d.]+)\.apk',f).group(1)
+    json.dump({"version":v,"apk":f},open('site/version.json','w'))
+PY
 echo "site/index.html updated"

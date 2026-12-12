@@ -290,6 +290,11 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 .igrid .itile.inow{box-shadow:0 0 0 2px var(--ink) inset}
 .igrid .iempty{grid-column:1/-1;margin:8px 0}
 .ipanel{display:grid;gap:8px}
+.updbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);white-space:nowrap;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.25);font-weight:700;font-size:14px}
+.updbar[hidden]{display:none}
+.updbar .play{min-height:40px;padding:8px 18px;font-size:15px;text-decoration:none}
+.updbar .ghost{min-height:40px;padding:6px 12px;background:transparent;color:var(--bg);border-color:transparent}
+@media (orientation:landscape) and (max-height:540px){.updbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(16px,env(safe-area-inset-left,0px));transform:none}}
 .ipick{display:grid;gap:18px}
 .ipk h3{margin:0;font:800 17px var(--display);text-transform:uppercase;letter-spacing:.04em}
 .ipk h3 span{font:700 11px var(--body);color:var(--accent);text-transform:none;letter-spacing:0;margin-left:6px}
@@ -1045,6 +1050,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
 
   <div class="dragbub" id="dragBub" hidden><b id="dragVal"></b><span id="dragLab"></span></div>
 
+  <div class="updbar" id="updBar" hidden role="status"><span id="updTxt">A new version is ready</span><a class="play" id="updGo" href="#" target="_blank" rel="noopener">Update</a><button type="button" class="ghost" id="updLater">Later</button></div>
   <div class="sheet" id="instSheet" hidden role="dialog" aria-modal="true" aria-labelledby="instTitle">
     <div class="sheetbg" data-iclose></div>
     <div class="sheetpanel">
@@ -1057,8 +1063,11 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
     <div class="sheetbg" data-close></div>
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
+      <div class="field" id="updField" hidden><span class="lab">App updates</span>
+        <div class="chips"><button type="button" class="play" id="updCheck">Check for updates</button></div>
+        <p class="note-line" id="updNote"></p></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.5.apk" target="_blank" rel="noopener">Download the Android app · version 6.5</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.6.apk" target="_blank" rel="noopener">Download the Android app · version 6.6</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -3516,6 +3525,32 @@ $("logList").addEventListener("click",e=>{ const b=e.target.closest("[data-logde
 $("logDev").addEventListener("change",()=>{ S.devName=$("logDev").value.trim().slice(0,40); save(); setMsg(S.devName?"This phone is now “"+S.devName+"” in the log.":"Phone name removed."); });
 $("logCopyBtn").addEventListener("click",()=>{ const t=$("logCopyText"); t.select(); try{ (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t.value):Promise.reject()).catch(()=>document.execCommand("copy")); }catch(_){ try{document.execCommand("copy");}catch(__){} } setMsg("Copied."); });
 $("logCopyClose").addEventListener("click",()=>{ $("logCopy").hidden=true; });
+/* updates inside the Android app: the website says which version is newest; Update downloads it and Android installs it over this one */
+(function(){
+  if(!/; wv\)/.test(navigator.userAgent)) return;
+  const SITE="https://seederoflife.github.io/softpulse/", mine=(($("apkLink").getAttribute("href")||"").match(/SoftPulse-([\d.]+)\.apk/)||[])[1]||"0";
+  const newer=(a,b)=>{ const x=a.split(".").map(Number), y=b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; };
+  const LS="softpulse.upd";
+  $("updField").hidden=false; $("updNote").textContent="You have version "+mine+".";
+  async function check(manual){
+    try{
+      const r=await fetch(SITE+"version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status);
+      const v=await r.json(); try{ localStorage.setItem(LS+".t",String(Date.now())); }catch(e){}
+      if(v&&v.version&&newer(v.version,mine)){
+        const url=SITE+v.apk; $("updGo").href=url; $("updTxt").textContent="Version "+v.version+" is ready";
+        $("updNote").innerHTML=""; $("updNote").append("You have version "+mine+". Version "+v.version+" is ready: ");
+        const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; a.textContent="download and install it"; $("updNote").append(a,". Android then asks you to confirm; your settings and logs stay.");
+        let later=""; try{ later=localStorage.getItem(LS+".later")||""; }catch(e){}
+        if(manual||later!==v.version+"|"+new Date().toDateString()) $("updBar").hidden=false;
+      } else if(manual) $("updNote").textContent="You have version "+mine+", the newest one.";
+    }catch(e){ if(manual) $("updNote").textContent="Couldn't reach the website to check. Try again with internet."; }
+  }
+  $("updCheck").addEventListener("click",()=>{ $("updNote").textContent="Checking…"; check(true); });
+  $("updLater").addEventListener("click",()=>{ $("updBar").hidden=true; try{ localStorage.setItem(LS+".later",$("updTxt").textContent.replace(/\D*([\d.]+).*/,"$1")+"|"+new Date().toDateString()); }catch(e){} });
+  $("updGo").addEventListener("click",()=>{ $("updBar").hidden=true; setMsg("Downloading… open it when it's done and tap Install."); });
+  setTimeout(()=>check(false),2500);
+  document.addEventListener("visibilitychange",()=>{ let t=0; try{ t=+localStorage.getItem(LS+".t")||0; }catch(e){} if(!document.hidden&&Date.now()-t>6*3600e3) check(false); });
+})();
 /* download button: hidden inside the app itself; iPhones can't install Android apps */
 (function(){ const ua=navigator.userAgent;
   if(/; wv\)/.test(ua)){ $("apkField").hidden=true; return; }
