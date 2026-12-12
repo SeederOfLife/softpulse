@@ -296,6 +296,8 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 .updbar .play{min-height:40px;padding:8px 18px;font-size:15px;text-decoration:none}
 .updbar .ghost{min-height:40px;padding:6px 12px;background:transparent;color:var(--bg);border-color:transparent}
 @media (orientation:landscape) and (max-height:540px){.updbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(16px,env(safe-area-inset-left,0px));transform:none}}
+.updhow{margin-top:8px;font-size:14px}.updhow summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.updhow ol{margin:6px 0 6px 18px;padding:0;display:grid;gap:6px}.updhow .note-line{margin:0}
 .ipick{display:grid;gap:18px}
 .ipk h3{margin:0;font:800 17px var(--display);text-transform:uppercase;letter-spacing:.04em}
 .ipk h3 span{font:700 11px var(--body);color:var(--accent);text-transform:none;letter-spacing:0;margin-left:6px}
@@ -1067,9 +1069,17 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="updField" hidden><span class="lab">App updates</span>
         <div class="chips"><button type="button" class="play" id="updCheck">Check for updates</button></div>
-        <p class="note-line" id="updNote"></p></div>
+        <p class="note-line" id="updNote"></p>
+        <details class="updhow"><summary>Make updates quicker (once per phone)</summary>
+          <ol>
+            <li>On the phone open <b>Settings → Apps → Special access → Install unknown apps</b>. On some phones it's under <i>Security</i> or <i>Privacy</i>; search "unknown apps" in Settings.</li>
+            <li>Choose <b>Chrome</b> (the browser that downloads the update) and switch on <b>Allow from this source</b>.</li>
+            <li>That's it: from now on an update is <b>Update → open the download → Install</b>. Android always asks for that last tap for apps from outside the Play Store.</li>
+          </ol>
+          <p class="note-line">Or simply tap <b>Settings</b> when Android asks the first time you update, switch it on, and go back.</p>
+        </details></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.7.apk" target="_blank" rel="noopener">Download the Android app · version 6.7</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.8.apk" target="_blank" rel="noopener">Download the Android app · version 6.8</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -3567,7 +3577,7 @@ $("logCopyClose").addEventListener("click",()=>{ $("logCopy").hidden=true; });
   }
   $("updCheck").addEventListener("click",()=>{ $("updNote").textContent="Checking…"; check(true); });
   $("updLater").addEventListener("click",()=>{ $("updBar").hidden=true; try{ localStorage.setItem(LS+".later",$("updTxt").textContent.replace(/\D*([\d.]+).*/,"$1")+"|"+new Date().toDateString()); }catch(e){} });
-  $("updGo").addEventListener("click",()=>{ $("updBar").hidden=true; setMsg("Downloading… open it when it's done and tap Install."); });
+  $("updGo").addEventListener("click",()=>{ $("updBar").hidden=true; setMsg("Downloading… open it when it's done and tap Install. If Android says Chrome isn't allowed, tap Settings, switch it on and go back."); });
   setTimeout(()=>check(false),2500);
   document.addEventListener("visibilitychange",()=>{ let t=0; try{ t=+localStorage.getItem(LS+".t")||0; }catch(e){} if(!document.hidden&&Date.now()-t>6*3600e3) check(false); });
 })();
