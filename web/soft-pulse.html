@@ -47,24 +47,25 @@ button{cursor:pointer}
 .sfbar .play,.sfbar .ghost{flex:none;min-height:44px}
 .sfbar .play[aria-pressed="true"]{background:var(--bad);border-color:var(--bad)}
 .sfnow{font:700 15px var(--mono);color:var(--muted)}
-.sfneck{overflow-x:auto;border-radius:10px;background:var(--sunk)}
-.sfneck svg{display:block;min-width:560px;width:100%;height:auto}
-.sfneck .fb{fill:var(--sunk)}.sfneck .fw{stroke:var(--muted);stroke-width:1.2}.sfneck .nut{stroke:var(--ink);stroke-width:4}
-.sfneck .st{stroke:var(--muted)}.sfneck .mk{fill:var(--line)}.sfneck .fn{fill:var(--muted);font:500 9px var(--mono);text-anchor:middle}
-.sfneck .dot circle{stroke-width:2}.sfneck .dot text{font:700 9px var(--body,sans-serif);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.sfneck .ds circle{fill:var(--surface);stroke:var(--level)}.sfneck .ds text{fill:var(--level)}
-.sfneck .dr circle{fill:var(--surface);stroke:var(--accent);stroke-width:3}.sfneck .dr text{fill:var(--accent)}
-.sfneck .dh circle{fill:var(--level);stroke:var(--level)}.sfneck .dh text{fill:var(--on-level)}
-.sfneck .dh.dr circle{fill:var(--accent);stroke:var(--accent)}.sfneck .dh.dr text{fill:var(--on-accent)}
-.sfneck .dx circle{fill:var(--bad);stroke:var(--bad)}.sfneck .dx text{fill:#fff}
-.sfneck .dn circle{stroke:var(--ink);stroke-width:3.5}
+.sfneck{border-radius:12px;background:var(--sunk);padding:6px 0}
+.sfneck svg{display:block;width:100%;height:auto;max-width:100%}
+.sfneck .fb{fill:var(--surface)}.sfneck .fw{stroke:var(--muted);stroke-width:1.2;opacity:.7}.sfneck .nut{stroke:var(--ink);stroke-width:5}
+.sfneck .st{stroke:var(--ink);opacity:.55}.sfneck .mk{fill:var(--line)}
+.sfneck .fn{fill:var(--muted);font:600 10px var(--mono);text-anchor:middle}.sfneck .sn{fill:var(--ink);font:800 13px var(--body);text-anchor:middle}
+.sfneck .dot circle{stroke-width:2}.sfneck .dot text{font:800 10px var(--body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sfneck .dh circle{fill:var(--accent);stroke:var(--accent)}.sfneck .dh text{fill:var(--on-accent)}
+.sfneck .ds circle{fill:var(--level);stroke:var(--level)}.sfneck .ds text{fill:var(--on-level)}
+.sfneck .dx circle{fill:var(--surface);stroke:var(--bad);stroke-width:2.5}.sfneck .dx text{fill:var(--bad)}
+.sfneck .dr circle{stroke:var(--ink);stroke-width:3.5}
+.sfneck .dn circle{stroke:var(--ink);stroke-width:4.5}
+#sfHeard .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .sfmatches{display:grid;gap:6px}
 .sfm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .sfm b{font-weight:800}.sfm small{color:var(--muted);font-size:12px}.sfm span.sfn{grid-column:1/-1;font:500 12px var(--mono);color:var(--muted)}
 .sfm[aria-pressed="true"]{border-color:var(--level);box-shadow:0 0 0 2px var(--level) inset}
 .sflegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
 .lg{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:2px;vertical-align:-2px}
-.lgh{background:var(--level)}.lgs{border:2px solid var(--level)}.lgr{border:3px solid var(--accent)}
+.lgh{background:var(--accent)}.lgs{background:var(--level)}.lgr{border:3px solid var(--ink)}.lgx{border:2.5px solid var(--bad)}
 .cofgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:720px){.cofgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .cofwheel svg{display:block;width:100%;max-width:360px;margin:0 auto;height:auto}
@@ -637,6 +638,7 @@ html[data-tab="metro"] .tab{padding:7px 16px;font-size:15px}
 html[data-tab="metro"] #metroView{flex:1;min-height:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 html[data-tab="metro"] #metroView::-webkit-scrollbar{display:none}
 html[data-tab="metro"] #metroView .rack{display:contents}
+html[data-tab="metro"] #metroView .rack>.card{grid-auto-rows:max-content}
 html[data-tab="metro"] #metroView>.stage,html[data-tab="metro"] #metroView .rack>.card{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;box-sizing:border-box;min-width:0;overflow-y:auto;align-content:start}
 html[data-tab="tuner"] .tstage{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:12px 14px;position:relative}
 html[data-tab="tuner"] .tstage .nname{font-size:52px;font-size:clamp(52px,11vh,150px)}
@@ -873,10 +875,10 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <span class="sfnow" id="sfNow">Play a few notes or a scale</span>
         </div>
         <div class="sfneck" id="sfNeckWrap"><svg id="sfNeck" role="img" aria-label="Neck with the notes heard and the chosen scale"></svg></div>
+        <p class="note-line sflegend"><span><span class="lg lgh"></span>notes you play</span><span><span class="lg lgs"></span>rest of the scale</span><span><span class="lg lgr"></span>root</span><span><span class="lg lgx"></span>outside the scale</span></p>
         <div class="chips sfneckpick" id="sfNeckChips"></div>
         <div class="field"><span class="lab">Notes heard</span><div class="chips" id="sfHeard"></div><p class="note-line">Tap a note to leave it out if it was a mistake.</p></div>
         <div class="field"><span class="lab">Scales that fit</span><div class="sfmatches" id="sfMatches"></div></div>
-        <p class="note-line sflegend"><span class="lg lgh"></span>heard <span class="lg lgs"></span>in the scale <span class="lg lgr"></span>root</p>
       </section>
 
       <section class="card" id="cofCard" aria-label="Circle of fifths">
@@ -1067,7 +1069,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
         <div class="chips"><button type="button" class="play" id="updCheck">Check for updates</button></div>
         <p class="note-line" id="updNote"></p></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.6.apk" target="_blank" rel="noopener">Download the Android app · version 6.6</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.7.apk" target="_blank" rel="noopener">Download the Android app · version 6.7</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -3391,21 +3393,39 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
     return out.sort((a,b)=>b.sc-a.sc).slice(0,6);
   }
   function drawNeck(){
-    const nk=NECKS[S.sfNeck], strs=nk.str.slice().reverse(), F=12, X0=34, W=620, fw=(W-X0-12)/F, gap=24, top=16, H=top*2+gap*(strs.length-1)+14;
+    const wrap=$("sfNeckWrap"), ww=Math.round(wrap.clientWidth||620), nk=NECKS[S.sfNeck], strs=nk.str, n=strs.length, F=12, vert=ww<560;
     const H0=heard(), Hs=new Set(H0), M=sf.sel||matches()[0], set=M?new Set(SCALES[M.si][1].map(v=>(M.r+v)%12)):new Set(), root=M?M.r:-1, nowPc=performance.now()-sf.lastT<1500&&sf.last>=0?sf.last%12:-1;
-    const y=i=>top+i*gap, x=f=>f===0?X0-17:X0+(f-0.5)*fw;
-    let h='<rect class="fb" x="0" y="0" width="'+W+'" height="'+H+'"/>';
-    [3,5,7,9].forEach(f=>{ h+='<circle class="mk" cx="'+x(f)+'" cy="'+(top+gap*(strs.length-1)/2)+'" r="5"/>'; });
-    h+='<circle class="mk" cx="'+x(12)+'" cy="'+(top+gap*(strs.length-1)/2-gap)+'" r="5"/><circle class="mk" cx="'+x(12)+'" cy="'+(top+gap*(strs.length-1)/2+gap)+'" r="5"/>';
-    for(let f=1;f<=F;f++) h+='<line class="fw" x1="'+(X0+f*fw)+'" y1="'+top+'" x2="'+(X0+f*fw)+'" y2="'+y(strs.length-1)+'"/>';
-    h+='<line class="nut" x1="'+X0+'" y1="'+(top-2)+'" x2="'+X0+'" y2="'+(y(strs.length-1)+2)+'"/>';
-    strs.forEach((m,i)=>{ h+='<line class="st" x1="'+(X0-30)+'" y1="'+y(i)+'" x2="'+W+'" y2="'+y(i)+'" stroke-width="'+(1+i*0.35).toFixed(2)+'"/>'; });
-    [3,5,7,9,12].forEach(f=>{ h+='<text class="fn" x="'+x(f)+'" y="'+(H-4)+'">'+f+'</text>'; });
+    const nm=m=>pcName(m%12);
+    let W,H,P,h="";
+    if(vert){
+      // upright neck: low string on the left, nut at the top, frets going down
+      const sx=Math.min(54,(ww-64)/(n-1)), x0=Math.round((ww-sx*(n-1))/2)+8, y0=52, fh=30; W=ww; H=y0+F*fh+14;
+      P=(i,f)=>[x0+i*sx, f===0?y0-17:y0+(f-0.5)*fh];
+      h+='<rect class="fb" x="'+(x0-14)+'" y="'+y0+'" width="'+(sx*(n-1)+28)+'" height="'+(F*fh)+'" rx="4"/>';
+      [3,5,7,9].forEach(f=>{ h+='<circle class="mk" cx="'+(x0+sx*(n-1)/2)+'" cy="'+(y0+(f-0.5)*fh)+'" r="5"/>'; });
+      h+='<circle class="mk" cx="'+(x0+sx*(n-1)/2-sx)+'" cy="'+(y0+11.5*fh)+'" r="5"/><circle class="mk" cx="'+(x0+sx*(n-1)/2+sx)+'" cy="'+(y0+11.5*fh)+'" r="5"/>';
+      for(let f=1;f<=F;f++) h+='<line class="fw" x1="'+(x0-14)+'" y1="'+(y0+f*fh)+'" x2="'+(x0+sx*(n-1)+14)+'" y2="'+(y0+f*fh)+'"/>';
+      h+='<line class="nut" x1="'+(x0-14)+'" y1="'+y0+'" x2="'+(x0+sx*(n-1)+14)+'" y2="'+y0+'"/>';
+      strs.forEach((m,i)=>{ h+='<line class="st" x1="'+(x0+i*sx)+'" y1="'+(y0-4)+'" x2="'+(x0+i*sx)+'" y2="'+(y0+F*fh)+'" stroke-width="'+(2.6-i*0.3).toFixed(2)+'"/><text class="sn" x="'+(x0+i*sx)+'" y="12">'+nm(m)+'</text>'; });
+      [3,5,7,9,12].forEach(f=>{ h+='<text class="fn" x="'+(x0-26)+'" y="'+(y0+(f-0.5)*fh+3)+'">'+f+'</text>'; });
+    } else {
+      // sideways neck, like guitar tab: highest string on top
+      const X0=60, fw=(ww-X0-14)/F, gap=26, top=18; W=ww; H=top*2+gap*(n-1)+16;
+      P=(i,f)=>[f===0?X0-21:X0+(f-0.5)*fw, top+(n-1-i)*gap];
+      h+='<rect class="fb" x="'+X0+'" y="'+(top-10)+'" width="'+(F*fw)+'" height="'+(gap*(n-1)+20)+'" rx="4"/>';
+      [3,5,7,9].forEach(f=>{ h+='<circle class="mk" cx="'+(X0+(f-0.5)*fw)+'" cy="'+(top+gap*(n-1)/2)+'" r="5"/>'; });
+      h+='<circle class="mk" cx="'+(X0+11.5*fw)+'" cy="'+(top+gap*(n-1)/2-gap)+'" r="5"/><circle class="mk" cx="'+(X0+11.5*fw)+'" cy="'+(top+gap*(n-1)/2+gap)+'" r="5"/>';
+      for(let f=1;f<=F;f++) h+='<line class="fw" x1="'+(X0+f*fw)+'" y1="'+(top-10)+'" x2="'+(X0+f*fw)+'" y2="'+(top+gap*(n-1)+10)+'"/>';
+      h+='<line class="nut" x1="'+X0+'" y1="'+(top-10)+'" x2="'+X0+'" y2="'+(top+gap*(n-1)+10)+'"/>';
+      strs.forEach((m,i)=>{ const y=top+(n-1-i)*gap; h+='<line class="st" x1="'+(X0-4)+'" y1="'+y+'" x2="'+(X0+F*fw)+'" y2="'+y+'" stroke-width="'+(2.6-i*0.3).toFixed(2)+'"/><text class="sn" x="13" y="'+(y+4)+'">'+nm(m)+'</text>'; });
+      [3,5,7,9,12].forEach(f=>{ h+='<text class="fn" x="'+(X0+(f-0.5)*fw)+'" y="'+(H-2)+'">'+f+'</text>'; });
+    }
     strs.forEach((m,i)=>{ for(let f=0;f<=F;f++){ const pc=(m+f)%12, isH=Hs.has(pc), isS=set.has(pc); if(!isH&&!isS) continue;
-      const cls="dot"+(isH?(isS||!M?" dh":" dx"):" ds")+(pc===root?" dr":"")+(pc===nowPc?" dn":"");
-      h+='<g class="'+cls+'"><circle cx="'+x(f)+'" cy="'+y(i)+'" r="9"/><text x="'+x(f)+'" y="'+y(i)+'">'+pcName(pc)+'</text></g>'; } });
-    const s=$("sfNeck"); s.setAttribute("viewBox","0 0 "+W+" "+H); s.innerHTML=h;
+      const cls="dot"+(isH?(isS||!M?" dh":" dx"):" ds")+(pc===root?" dr":"")+(pc===nowPc?" dn":""), xy=P(i,f);
+      h+='<g class="'+cls+'"><circle cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="11"/><text x="'+xy[0].toFixed(1)+'" y="'+xy[1].toFixed(1)+'">'+pcName(pc)+'</text></g>'; } });
+    const s=$("sfNeck"); s.setAttribute("viewBox","0 0 "+W+" "+H); s.setAttribute("width",W); s.setAttribute("height",H); s.innerHTML=h;
   }
+  if(window.ResizeObserver){ let lw=0; const ro=new ResizeObserver(()=>{ const w=$("sfNeckWrap").clientWidth; if(w&&Math.abs(w-lw)>8){ lw=w; drawNeck(); } }); ro.observe($("sfNeckWrap")); }
   function renderSf(){
     const H0=heard(), all=[...Array(12).keys()].filter(p=>sf.excl.has(p)||H0.includes(p)).sort((a,b)=>sf.score[b]-sf.score[a]);
     $("sfHeard").innerHTML=all.length?all.map(p=>'<button type="button" class="chip" data-pc="'+p+'" aria-pressed="'+!sf.excl.has(p)+'">'+pcName(p)+'</button>').join(""):'<span class="note-line">Nothing yet</span>';
