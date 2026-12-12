@@ -70,6 +70,13 @@ button{cursor:pointer}
 #sfHeard .chip[aria-pressed="true"]{background:var(--sfh,var(--accent));border-color:var(--sfh,var(--accent));color:var(--sfh-t,var(--on-accent))}
 .sfm[aria-pressed="true"]{border-color:var(--sfs,var(--level))!important;box-shadow:0 0 0 2px var(--sfs,var(--level)) inset!important}
 .sfm b small{font:600 11px var(--body);color:var(--muted);margin-left:4px}
+.sflock{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sflock:disabled{opacity:.6;cursor:default}
+.sflk-t{display:grid;gap:2px;flex:1;min-width:0}.sflk-t b{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sflk-t small{font:500 12px var(--mono);color:var(--muted)}
+.sflk-s{display:inline-flex;align-items:center;gap:6px;flex:none;font-weight:700;font-size:13px;color:var(--muted)}
+.sflk-s svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none}.sflk-s svg rect{fill:currentColor;stroke:none}
+.sflock[aria-pressed="true"]{border-color:var(--sfs,var(--level));box-shadow:0 0 0 2px var(--sfs,var(--level)) inset}
+.sflock[aria-pressed="true"] .sflk-s{color:var(--ink)}
 .sfctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
 .sfpick{display:grid;gap:4px;flex:1 1 260px;min-width:0}
 .sfsel{display:flex;gap:6px;min-width:0}.sfsel select{min-width:0}.sfsel select:first-child{flex:0 0 76px}.sfsel select:last-child{flex:1 1 auto}
@@ -898,6 +905,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <button type="button" class="ghost" id="sfClear">Clear notes</button>
           <span class="sfnow" id="sfNow">Play a few notes or a scale</span>
         </div>
+        <button type="button" class="sflock" id="sfLock" aria-pressed="false" disabled><span class="sflk-t"><b id="sfLockName">No scale yet</b><small id="sfLockNotes">Play three different notes</small></span><span class="sflk-s" id="sfLockState"></span></button>
         <div class="sfneck" id="sfNeckWrap"><svg id="sfNeck" role="img" aria-label="Neck with the notes heard and the chosen scale"></svg></div>
         <p class="note-line sflegend"><span><span class="lg lgh"></span>notes you play</span><span><span class="lg lgs"></span>rest of the scale</span><span><span class="lg lgr"></span>root</span><span><span class="lg lgx"></span>outside the scale</span></p>
         <div class="chips sfneckpick" id="sfNeckChips"></div>
@@ -1110,7 +1118,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <p class="note-line">Or simply tap <b>Settings</b> when Android asks the first time you update, switch it on, and go back.</p>
         </details></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.9.apk" target="_blank" rel="noopener">Download the Android app · version 6.9</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-7.0.apk" target="_blank" rel="noopener">Download the Android app · version 7.0</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -3482,11 +3490,16 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
     const H0=heard(), all=[...Array(12).keys()].filter(p=>sf.excl.has(p)||H0.includes(p)).sort((a,b)=>sf.score[b]-sf.score[a]);
     $("sfHeard").innerHTML=all.length?all.map(p=>'<button type="button" class="chip" data-pc="'+p+'" aria-pressed="'+!sf.excl.has(p)+'">'+pcName(p)+'</button>').join(""):'<span class="note-line">Nothing yet</span>';
     if(sf.sel) sf.sel=fitOf(sf.sel.r,sf.sel.si);
-    const ms=matches(); if(sf.sel&&!ms.some(m=>m.r===sf.sel.r&&m.si===sf.sel.si)) ms.unshift(sf.sel);
+    let ms=matches(); if(sf.sel) ms=[sf.sel];
     const cur=sf.sel||ms[0];
+    const lk=$("sfLock"), PAD='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0'+(sf.sel?'v2':'')+'" fill="none"/></svg>';
+    lk.disabled=!cur; lk.setAttribute("aria-pressed",String(!!sf.sel));
+    $("sfLockName").textContent=cur?pcName(cur.r)+" "+SCALES[cur.si][0]:"No scale yet";
+    $("sfLockNotes").textContent=cur?SCALES[cur.si][1].map(v=>pcName(cur.r+v)).join(" "):"Play three different notes";
+    $("sfLockState").innerHTML=cur?PAD+(sf.sel?"Locked":"Tap to lock"):"";
     $("sfMatches").innerHTML=ms.length?ms.map(m=>{ const s=SCALES[m.si], on=cur&&m.r===cur.r&&m.si===cur.si;
       return '<button type="button" class="sfm" data-r="'+m.r+'" data-si="'+m.si+'" aria-pressed="'+on+'"><span><b>'+pcName(m.r)+' '+s[0]+'</b>'+(s[2]!=="Western"?' <small>'+s[2]+'</small>':'')+'</span><small>'+(m.outN?m.outN+" heard note"+(m.outN>1?"s":"")+" outside":"all heard notes fit")+(m.miss?" · "+m.miss+" not played yet":"")+'</small><span class="sfn">'+s[1].map(v=>pcName(m.r+v)).join(" ")+'</span></button>'; }).join("")+
-      (cur?'<button type="button" class="ghost" id="sfToCof">Show '+pcName(cur.r)+' '+(majorish(cur.si)?"major":"minor")+' on the circle of fifths</button>':''):'<span class="note-line">Play at least three different notes.</span>';
+      (sf.sel?'<p class="note-line">Locked on this scale · tap the scale above the neck to see every match again.</p>':'')+(cur?'<button type="button" class="ghost" id="sfToCof">Show '+pcName(cur.r)+' '+(majorish(cur.si)?"major":"minor")+' on the circle of fifths</button>':''):'<span class="note-line">Play at least three different notes.</span>';
     $("sfNeckChips").innerHTML=Object.keys(NECKS).map(k=>chip(NECKS[k].name,k===S.sfNeck,k)).join("");
     drawNeck();
   }
@@ -3528,6 +3541,7 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   $("sfRoot").addEventListener("change",()=>{ if($("sfScale").value==="") $("sfScale").value=String(matches()[0]?matches()[0].si:0); pickChanged(); });
   $("sfScale").addEventListener("change",pickChanged);
   $("sfSet").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.sfSet=b.dataset.v; if(sf.sel&&S.sfSet!=="all"&&SCALES[sf.sel.si][2]!=="Western"&&!sf.sel.manual) sf.sel=null; save(); renderPicker(); renderSf(); });
+  $("sfLock").addEventListener("click",()=>{ if(sf.sel) sf.sel=null; else { const m=matches()[0]; if(!m) return; sf.sel=fitOf(m.r,m.si); } renderPicker(); renderSf(); });
   $("sfStyleBtn").addEventListener("click",()=>{ const p=$("sfColors"); p.hidden=!p.hidden; $("sfStyleBtn").setAttribute("aria-expanded",String(!p.hidden)); });
   $("sfColors").addEventListener("click",e=>{
     const b=e.target.closest("[data-sw]"); if(!b) return; const k=b.dataset.sw, isH=!!b.closest("#sfSwH");
