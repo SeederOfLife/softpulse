@@ -62,19 +62,30 @@ button{cursor:pointer}
 .sfneck .st{stroke:var(--ink);opacity:.55}.sfneck .mk{fill:var(--line)}
 .sfneck .fn{fill:var(--muted);font:600 10px var(--mono);text-anchor:middle}.sfneck .sn{fill:var(--ink);font:800 13px var(--body);text-anchor:middle}
 .sfneck .dot circle{stroke-width:2}.sfneck .dot text{font:800 10px var(--body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.sfneck .dh circle{fill:var(--accent);stroke:var(--accent)}.sfneck .dh text{fill:var(--on-accent)}
-.sfneck .ds circle{fill:var(--level);stroke:var(--level)}.sfneck .ds text{fill:var(--on-level)}
+.sfneck .dh circle{fill:var(--sfh,var(--accent));stroke:var(--sfh,var(--accent))}.sfneck .dh text{fill:var(--sfh-t,var(--on-accent))}
+.sfneck .ds circle{fill:var(--sfs,var(--level));stroke:var(--sfs,var(--level))}.sfneck .ds text{fill:var(--sfs-t,var(--on-level))}
 .sfneck .dx circle{fill:var(--surface);stroke:var(--bad);stroke-width:2.5}.sfneck .dx text{fill:var(--bad)}
 .sfneck .dr circle{stroke:var(--ink);stroke-width:3.5}
 .sfneck .dn circle{stroke:var(--ink);stroke-width:4.5}
-#sfHeard .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#sfHeard .chip[aria-pressed="true"]{background:var(--sfh,var(--accent));border-color:var(--sfh,var(--accent));color:var(--sfh-t,var(--on-accent))}
+.sfm[aria-pressed="true"]{border-color:var(--sfs,var(--level))!important;box-shadow:0 0 0 2px var(--sfs,var(--level)) inset!important}
+.sfm b small{font:600 11px var(--body);color:var(--muted);margin-left:4px}
+.sfctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.sfpick{display:grid;gap:4px;flex:1 1 260px;min-width:0}
+.sfsel{display:flex;gap:6px;min-width:0}.sfsel select{min-width:0}.sfsel select:first-child{flex:0 0 76px}.sfsel select:last-child{flex:1 1 auto}
+.sfctl .ghost{flex:none;min-height:44px}
+.sfcolors{display:grid;gap:10px;background:var(--sunk);border-radius:12px;padding:12px}
+.sfcolors[hidden]{display:none}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 3px var(--ink)}
 .sfmatches{display:grid;gap:6px}
 .sfm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .sfm b{font-weight:800}.sfm small{color:var(--muted);font-size:12px}.sfm span.sfn{grid-column:1/-1;font:500 12px var(--mono);color:var(--muted)}
 .sfm[aria-pressed="true"]{border-color:var(--level);box-shadow:0 0 0 2px var(--level) inset}
 .sflegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
 .lg{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:2px;vertical-align:-2px}
-.lgh{background:var(--accent)}.lgs{background:var(--level)}.lgr{border:3px solid var(--ink)}.lgx{border:2.5px solid var(--bad)}
+.lgh{background:var(--sfh,var(--accent))}.lgs{background:var(--sfs,var(--level))}.lgr{border:3px solid var(--ink)}.lgx{border:2.5px solid var(--bad)}
 .cofgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:720px){.cofgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .cofwheel svg{display:block;width:100%;max-width:360px;margin:0 auto;height:auto}
@@ -890,6 +901,15 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
         <div class="sfneck" id="sfNeckWrap"><svg id="sfNeck" role="img" aria-label="Neck with the notes heard and the chosen scale"></svg></div>
         <p class="note-line sflegend"><span><span class="lg lgh"></span>notes you play</span><span><span class="lg lgs"></span>rest of the scale</span><span><span class="lg lgr"></span>root</span><span><span class="lg lgx"></span>outside the scale</span></p>
         <div class="chips sfneckpick" id="sfNeckChips"></div>
+        <div class="sfctl">
+          <label class="sfpick"><span class="lab">Show a scale</span><span class="sfsel"><select id="sfRoot" aria-label="Root note"></select><select id="sfScale" aria-label="Scale"></select></span></label>
+          <button type="button" class="ghost" id="sfStyleBtn" aria-expanded="false">Colours</button>
+        </div>
+        <div class="sfcolors" id="sfColors" hidden>
+          <div><span class="lab">Notes you play</span><div class="sw" id="sfSwH"></div></div>
+          <div><span class="lab">Scale</span><div class="sw" id="sfSwS"></div></div>
+        </div>
+        <div class="field"><span class="lab">Search in</span><div class="chips" id="sfSet"></div><p class="note-line">World scales are shown in their closest 12-note form; many traditions tune some notes between our semitones.</p></div>
         <div class="field"><span class="lab">Notes heard</span><div class="chips" id="sfHeard"></div><p class="note-line">Tap a note to leave it out if it was a mistake.</p></div>
         <div class="field"><span class="lab">Scales that fit</span><div class="sfmatches" id="sfMatches"></div></div>
       </section>
@@ -1090,7 +1110,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <p class="note-line">Or simply tap <b>Settings</b> when Android asks the first time you update, switch it on, and go back.</p>
         </details></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.8.apk" target="_blank" rel="noopener">Download the Android app · version 6.8</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.9.apk" target="_blank" rel="noopener">Download the Android app · version 6.9</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
@@ -3396,9 +3416,17 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
 
   /* ---------- scale finder: listens like Check chime, shows the notes on a neck and the scales that fit ---------- */
   const NECKS={guitar:{name:"Guitar",str:[40,45,50,55,59,64]},bass:{name:"Bass",str:[28,33,38,43]},ukulele:{name:"Ukulele",str:[67,60,64,69]}};
-  const SCALES=[["major",[0,2,4,5,7,9,11]],["natural minor",[0,2,3,5,7,8,10]],["major pentatonic",[0,2,4,7,9]],["minor pentatonic",[0,3,5,7,10]],["blues",[0,3,5,6,7,10]],
-    ["harmonic minor",[0,2,3,5,7,8,11]],["melodic minor",[0,2,3,5,7,9,11]],["dorian",[0,2,3,5,7,9,10]],["mixolydian",[0,2,4,5,7,9,10]],["lydian",[0,2,4,6,7,9,11]],["phrygian",[0,1,3,5,7,8,10]]];
-  const MAJFAM=new Set([0,2,8,9]);
+  // [name, notes as semitones above the root, where it comes from]; world scales in their closest 12-note form
+  const SCALES=[["major",[0,2,4,5,7,9,11],"Western"],["natural minor",[0,2,3,5,7,8,10],"Western"],["major pentatonic",[0,2,4,7,9],"Western"],["minor pentatonic",[0,3,5,7,10],"Western"],["blues",[0,3,5,6,7,10],"Western"],
+    ["harmonic minor",[0,2,3,5,7,8,11],"Western"],["melodic minor",[0,2,3,5,7,9,11],"Western"],["dorian",[0,2,3,5,7,9,10],"Western"],["mixolydian",[0,2,4,5,7,9,10],"Western"],["lydian",[0,2,4,6,7,9,11],"Western"],["phrygian",[0,1,3,5,7,8,10],"Western"],
+    ["Hirajoshi",[0,2,3,7,8],"Japan"],["In (Miyako-bushi)",[0,1,5,7,8],"Japan"],["Yo",[0,2,5,7,9],"Japan"],["Iwato",[0,1,5,6,10],"Japan"],["Kumoi",[0,2,3,7,9],"Japan"],
+    ["raga Bhairav",[0,1,4,5,7,8,11],"India (ragas)"],["raga Yaman",[0,2,4,6,7,9,11],"India (ragas)"],["raga Bhupali",[0,2,4,7,9],"India (ragas)"],["raga Malkauns",[0,3,5,8,10],"India (ragas)"],["raga Todi",[0,1,3,6,7,8,11],"India (ragas)"],["raga Kafi",[0,2,3,5,7,9,10],"India (ragas)"],
+    ["Hijaz (phrygian dominant)",[0,1,4,5,7,8,10],"Middle East & Balkans"],["double harmonic (Byzantine)",[0,1,4,5,7,8,11],"Middle East & Balkans"],["Persian",[0,1,4,5,6,8,11],"Middle East & Balkans"],
+    ["Hungarian minor",[0,2,3,6,7,8,11],"Eastern Europe"],["Romanian minor",[0,2,3,6,7,9,10],"Eastern Europe"],["Neapolitan minor",[0,1,3,5,7,8,11],"Eastern Europe"],
+    ["Pelog (12-note approx.)",[0,1,3,7,8],"Indonesia"],
+    ["Kurd",[0,2,3,5,7,8,10],"Handpan"],["Celtic minor",[0,2,3,5,7,10],"Handpan"],["Pygmy",[0,2,3,7,10],"Handpan"],["Integral",[0,2,3,5,7,8],"Handpan"]];
+  const REGIONS=[...new Set(SCALES.map(x=>x[2]))];
+  const majorish=si=>SCALES[si][1].includes(4);
   const sf={on:false,score:Array(12).fill(0),seen:Array(12).fill(0),excl:new Set(),sel:null,last:-1,lastT:0,paint:0};
   if(!NECKS[S.sfNeck]) S.sfNeck=NECKS[S.inst]?S.inst:"guitar";
   const heard=()=>{ const mx=Math.max.apply(null,sf.score); if(!(mx>0)) return []; return [...Array(12).keys()].filter(p=>sf.seen[p]>=3&&sf.score[p]>=0.15*mx&&!sf.excl.has(p)).sort((a,b)=>sf.score[b]-sf.score[a]); };
@@ -3406,13 +3434,16 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
     const H=heard(); if(H.length<3) return [];
     const wmax=Math.max.apply(null,H.map(p=>sf.score[p])), out=[];
     for(let r=0;r<12;r++) SCALES.forEach((s,si)=>{
+      if(S.sfSet!=="all"&&s[2]!=="Western") return;
       const set=new Set(s[1].map(v=>(r+v)%12)); let inW=0,outW=0,outN=0,hit=0;
       H.forEach(p=>{ const w=sf.score[p]/wmax; if(set.has(p)){ inW+=w; hit++; } else { outW+=w; outN++; } });
       const miss=s[1].length-hit;
       out.push({r:r,si:si,outN:outN,miss:miss,sc:inW-2.5*outW-0.12*miss+(H.includes(r)?0.35*sf.score[r]/wmax:0)-(si>3?0.05:0)});
     });
-    return out.sort((a,b)=>b.sc-a.sc).slice(0,6);
+    const seen=new Set();
+    return out.sort((a,b)=>b.sc-a.sc).filter(m=>{ const k=m.r+"|"+SCALES[m.si][1].join(","); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,6);
   }
+  function fitOf(r,si){ const H=heard(), set=new Set(SCALES[si][1].map(v=>(r+v)%12)); const outN=H.filter(p=>!set.has(p)).length; return {r:r,si:si,outN:outN,miss:SCALES[si][1].length-(H.length-outN)}; }
   function drawNeck(){
     const wrap=$("sfNeckWrap"), ww=Math.round(wrap.clientWidth||620), nk=NECKS[S.sfNeck], strs=nk.str, n=strs.length, F=12, vert=ww<560;
     const H0=heard(), Hs=new Set(H0), M=sf.sel||matches()[0], set=M?new Set(SCALES[M.si][1].map(v=>(M.r+v)%12)):new Set(), root=M?M.r:-1, nowPc=performance.now()-sf.lastT<1500&&sf.last>=0?sf.last%12:-1;
@@ -3450,11 +3481,12 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   function renderSf(){
     const H0=heard(), all=[...Array(12).keys()].filter(p=>sf.excl.has(p)||H0.includes(p)).sort((a,b)=>sf.score[b]-sf.score[a]);
     $("sfHeard").innerHTML=all.length?all.map(p=>'<button type="button" class="chip" data-pc="'+p+'" aria-pressed="'+!sf.excl.has(p)+'">'+pcName(p)+'</button>').join(""):'<span class="note-line">Nothing yet</span>';
+    if(sf.sel) sf.sel=fitOf(sf.sel.r,sf.sel.si);
     const ms=matches(); if(sf.sel&&!ms.some(m=>m.r===sf.sel.r&&m.si===sf.sel.si)) ms.unshift(sf.sel);
     const cur=sf.sel||ms[0];
     $("sfMatches").innerHTML=ms.length?ms.map(m=>{ const s=SCALES[m.si], on=cur&&m.r===cur.r&&m.si===cur.si;
-      return '<button type="button" class="sfm" data-r="'+m.r+'" data-si="'+m.si+'" aria-pressed="'+on+'"><span><b>'+pcName(m.r)+' '+s[0]+'</b></span><small>'+(m.outN?m.outN+" heard note"+(m.outN>1?"s":"")+" outside":"all heard notes fit")+(m.miss?" · "+m.miss+" not played yet":"")+'</small><span class="sfn">'+s[1].map(v=>pcName(m.r+v)).join(" ")+'</span></button>'; }).join("")+
-      (cur&&cur.si!==4?'<button type="button" class="ghost" id="sfToCof">Show '+pcName(cur.r)+' '+(MAJFAM.has(cur.si)?"major":"minor")+' on the circle of fifths</button>':''):'<span class="note-line">Play at least three different notes.</span>';
+      return '<button type="button" class="sfm" data-r="'+m.r+'" data-si="'+m.si+'" aria-pressed="'+on+'"><span><b>'+pcName(m.r)+' '+s[0]+'</b>'+(s[2]!=="Western"?' <small>'+s[2]+'</small>':'')+'</span><small>'+(m.outN?m.outN+" heard note"+(m.outN>1?"s":"")+" outside":"all heard notes fit")+(m.miss?" · "+m.miss+" not played yet":"")+'</small><span class="sfn">'+s[1].map(v=>pcName(m.r+v)).join(" ")+'</span></button>'; }).join("")+
+      (cur?'<button type="button" class="ghost" id="sfToCof">Show '+pcName(cur.r)+' '+(majorish(cur.si)?"major":"minor")+' on the circle of fifths</button>':''):'<span class="note-line">Play at least three different notes.</span>';
     $("sfNeckChips").innerHTML=Object.keys(NECKS).map(k=>chip(NECKS[k].name,k===S.sfNeck,k)).join("");
     drawNeck();
   }
@@ -3477,6 +3509,31 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
     }
     const now=performance.now(); if(now-sf.paint>250){ sf.paint=now; renderSf(); }
   }
+  const SW=[["orange","#D9714F","#fff"],["blue","#4F7BA6","#fff"],["green","#3F9A5E","#fff"],["purple","#8B5CC4","#fff"],["pink","#D0508F","#fff"],["teal","#1E9494","#fff"],["gold","#D9A92B","#1F1E1D"],["grey","#7A7A7A","#fff"]];
+  if(!SW.some(w=>w[0]===S.sfColH)) S.sfColH="orange"; if(!SW.some(w=>w[0]===S.sfColS)) S.sfColS="blue"; if(S.sfSet!=="all") S.sfSet="western";
+  function applyColours(){
+    const h=SW.find(w=>w[0]===S.sfColH), sc=SW.find(w=>w[0]===S.sfColS), c=$("sfCard").style;
+    c.setProperty("--sfh",h[1]); c.setProperty("--sfh-t",h[2]); c.setProperty("--sfs",sc[1]); c.setProperty("--sfs-t",sc[2]);
+    const sw=(id,cur)=>{ $(id).innerHTML=SW.map(w=>'<button type="button" data-sw="'+w[0]+'" aria-pressed="'+(w[0]===cur)+'" aria-label="'+w[0]+'" title="'+w[0]+'" style="background:'+w[1]+'"></button>').join(""); };
+    sw("sfSwH",S.sfColH); sw("sfSwS",S.sfColS);
+  }
+  function renderPicker(){
+    const cur=sf.sel, rs=$("sfRoot"), ss=$("sfScale");
+    rs.innerHTML=[...Array(12).keys()].map(p=>'<option value="'+p+'">'+pcName(p)+'</option>').join("");
+    ss.innerHTML='<option value="">Best match for what I play</option>'+REGIONS.map(g=>'<optgroup label="'+g+'">'+SCALES.map((x,i)=>x[2]===g?'<option value="'+i+'">'+x[0]+'</option>':'').join("")+'</optgroup>').join("");
+    const m=cur||matches()[0]; rs.value=String(m?m.r:9); ss.value=cur?String(cur.si):"";
+    $("sfSet").innerHTML=chip("Western scales",S.sfSet!=="all","western")+chip("Western + world",S.sfSet==="all","all");
+  }
+  function pickChanged(){ const v=$("sfScale").value; sf.sel=v===""?null:fitOf(+$("sfRoot").value,+v); renderSf(); }
+  $("sfRoot").addEventListener("change",()=>{ if($("sfScale").value==="") $("sfScale").value=String(matches()[0]?matches()[0].si:0); pickChanged(); });
+  $("sfScale").addEventListener("change",pickChanged);
+  $("sfSet").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.sfSet=b.dataset.v; if(sf.sel&&S.sfSet!=="all"&&SCALES[sf.sel.si][2]!=="Western"&&!sf.sel.manual) sf.sel=null; save(); renderPicker(); renderSf(); });
+  $("sfStyleBtn").addEventListener("click",()=>{ const p=$("sfColors"); p.hidden=!p.hidden; $("sfStyleBtn").setAttribute("aria-expanded",String(!p.hidden)); });
+  $("sfColors").addEventListener("click",e=>{
+    const b=e.target.closest("[data-sw]"); if(!b) return; const k=b.dataset.sw, isH=!!b.closest("#sfSwH");
+    if(isH){ if(k===S.sfColS) S.sfColS=S.sfColH; S.sfColH=k; } else { if(k===S.sfColH) S.sfColH=S.sfColS; S.sfColS=k; }
+    applyColours(); save();
+  });
   function renderSfBtn(){ const b=$("sfListen"); b.textContent=sf.on?"Stop listening":"Listen"; b.setAttribute("aria-pressed",String(sf.on)); if(!sf.on&&!sf.lastT) $("sfNow").textContent="Play a few notes or a scale"; }
   async function sfStart(){
     if(sf.on) return;
@@ -3491,18 +3548,18 @@ function markPage(){ const i=curPage(); document.querySelectorAll("#pageDots [da
   function sfStop(){ clearInterval(sf.iv); if(sf.stream) sf.stream.getTracks().forEach(t=>t.stop()); try{ if(sf.src) sf.src.disconnect(); }catch(e){} sf.stream=null; sf.an=null; sf.on=false; renderSfBtn(); }
   window.sfStop=sfStop;
   $("sfListen").addEventListener("click",()=>{ if(sf.on) sfStop(); else sfStart(); });
-  $("sfClear").addEventListener("click",()=>{ sf.score.fill(0); sf.seen.fill(0); sf.excl.clear(); sf.sel=null; sf.last=-1; sf.lastT=0; $("sfNow").textContent=sf.on?"Listening…":"Play a few notes or a scale"; renderSf(); });
+  $("sfClear").addEventListener("click",()=>{ sf.score.fill(0); sf.seen.fill(0); sf.excl.clear(); sf.sel=null; renderPicker(); sf.last=-1; sf.lastT=0; $("sfNow").textContent=sf.on?"Listening…":"Play a few notes or a scale"; renderSf(); });
   $("sfHeard").addEventListener("click",e=>{ const b=e.target.closest("[data-pc]"); if(!b) return; const p=+b.dataset.pc; if(sf.excl.has(p)) sf.excl.delete(p); else sf.excl.add(p); sf.sel=null; renderSf(); });
   $("sfMatches").addEventListener("click",e=>{
-    if(e.target.id==="sfToCof"){ const c=sf.sel||matches()[0]; if(!c) return; const maj=MAJFAM.has(c.si), arr=maj?MAJ:MIN, k=arr.findIndex(n=>pcOf(n)===c.r);
+    if(e.target.id==="sfToCof"){ const c=sf.sel||matches()[0]; if(!c) return; const maj=majorish(c.si), arr=maj?MAJ:MIN, k=arr.findIndex(n=>pcOf(n)===c.r);
       selectKey(k<0?0:k,!maj); if(window.goMetroPage) goMetroPage("cofCard"); return; }
     const b=e.target.closest("[data-si]"); if(!b) return; const r=+b.dataset.r, si=+b.dataset.si;
-    sf.sel=(sf.sel&&sf.sel.r===r&&sf.sel.si===si)?null:{r:r,si:si,outN:0,miss:0}; if(sf.sel){ const m=matches().find(x=>x.r===r&&x.si===si); if(m) sf.sel=m; } renderSf();
+    sf.sel=(sf.sel&&sf.sel.r===r&&sf.sel.si===si)?null:fitOf(r,si); renderPicker(); renderSf();
   });
   $("sfNeckChips").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; S.sfNeck=b.dataset.v; renderSf(); save(); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden&&sf.on) sfStop(); });
 
-  drawCof(); renderCofInfo(); renderLesson(); newQuiz(); renderSf(); renderSfBtn();
+  drawCof(); renderCofInfo(); renderLesson(); newQuiz(); applyColours(); renderPicker(); renderSf(); renderSfBtn();
 })();
 pagesReady=true;
 /* metronome pages */
