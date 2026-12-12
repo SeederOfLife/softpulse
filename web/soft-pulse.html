@@ -290,6 +290,14 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 .igrid .itile.inow{box-shadow:0 0 0 2px var(--ink) inset}
 .igrid .iempty{grid-column:1/-1;margin:8px 0}
 .ipanel{display:grid;gap:8px}
+.ipick{display:grid;gap:18px}
+.ipk h3{margin:0;font:800 17px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.ipk h3 span{font:700 11px var(--body);color:var(--accent);text-transform:none;letter-spacing:0;margin-left:6px}
+.ipk p{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.ipcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ipc{display:grid;gap:2px;text-align:left;padding:10px 12px;min-height:56px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.ipc b{font-weight:800;font-size:15px}.ipc small{font:500 12px var(--mono);color:var(--muted)}
+.ipc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .ipanel[hidden],#tunerView .card[hidden],.chimes [hidden]{display:none!important}
 .iactions{display:flex;align-items:center;gap:10px}
 .iactions .ghost{flex:none}
@@ -942,7 +950,7 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
           <div class="cgrid igrid" id="igrid"></div>
           <div class="cactions iactions"><button type="button" class="ghost" id="iReset">Clear readings</button><p class="note-line" id="iNote"></p></div>
         </div>
-        <div class="tunrow"><select id="instSel" class="tunsel" aria-label="Instrument to tune" hidden></select><select id="patSel2" class="tunsel" aria-label="Tuning to work on"></select><p class="patinfo" id="patInfo"></p></div>
+        <div class="tunrow"><select id="patSel2" class="tunsel" aria-label="Tuning to work on"></select><p class="patinfo" id="patInfo"></p></div>
         <p class="note-line" id="setMsg" hidden></p>
       </div>
       </div>
@@ -1037,14 +1045,21 @@ html[data-tab="tuner"] .chimes .patinfo{white-space:nowrap;overflow:hidden;text-
 
   <div class="dragbub" id="dragBub" hidden><b id="dragVal"></b><span id="dragLab"></span></div>
 
+  <div class="sheet" id="instSheet" hidden role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <div class="sheetbg" data-iclose></div>
+    <div class="sheetpanel">
+      <div class="sheethead"><h2 id="instTitle">Tune another instrument</h2><button type="button" class="round" data-iclose aria-label="Close">×</button></div>
+      <p class="note-line">Pick a card: the tuner switches to that instrument and tuning.</p>
+      <div class="ipick" id="instPick"></div>
+    </div>
+  </div>
   <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheetbg" data-close></div>
     <div class="sheetpanel">
       <div class="sheethead"><h2 id="sheetTitle">Tuner settings</h2><button type="button" class="round" id="sheetClose" data-close aria-label="Close settings">×</button></div>
       <div class="field" id="apkField"><span class="lab">Android app</span>
-        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.4.apk" target="_blank" rel="noopener">Download the Android app · version 6.4</a>
+        <a class="play apkbtn" id="apkLink" href="https://seederoflife.github.io/softpulse/SoftPulse-6.5.apk" target="_blank" rel="noopener">Download the Android app · version 6.5</a>
         <p class="note-line" id="apkNote">Opens and installs like any app. If Android asks, allow installing from this browser. Installing over an older Soft Pulse keeps your sets and settings.</p></div>
-      <div class="field"><span class="lab">My instruments</span><div class="chips" id="myInstChips"></div><p class="note-line">Pick the instruments you tune. The tuner gets a menu to switch between them, and its pages follow the one you tune: chime tiles, Check chime, Sets and Log for chimes; a tile per string for guitar, bass, ukulele, violin, viola and cello; the last notes heard for voice, piano and winds.</p></div>
       <div class="field"><label class="lab" for="patSel">Chime pattern</label><select id="patSel"></select><p class="note-line">Auto-detect recognises the set from the notes heard. Pick a pattern to have the other five notes calculated as soon as the root rings. Your saved sets appear here too.</p></div>
       <div class="field"><span class="lab">Octave pairs</span><div class="chips" id="octChips"></div><div class="chips" id="octOffChips"></div><div class="chips" id="lockChips"></div><p class="note-line">When a set has the same note twice (A and a, G and g…), the lower one is tuned 0.5 ¢ above the upper one (upper −0.5 ¢), to match the overtone. Example: A4 reads +2.12 ¢ → A5's target is +1.62 ¢. "Upper +0.5 ¢" turns it the other way round. "Octave locked" lights up when the gap stays inside the lock zone.</p></div>
       <div class="field"><span class="lab">Auto-detect starts from</span><div class="chips" id="rootFirstChips"></div></div>
@@ -1117,11 +1132,20 @@ const INSTR={
   manual:{name:"Manual",min:0,max:0,str:[]}
 };
 const A_PRESETS=[440,432,442,443,415];
+/* tuning presets: each instrument's cards in "Tune another instrument" */
+const TUNINGS={
+  guitar:[["std","Standard",[40,45,50,55,59,64]],["dropd","Drop D",[38,45,50,55,59,64]],["half","Half step down",[39,44,49,54,58,63],1],["dadgad","DADGAD",[38,45,50,55,57,62]],
+          ["openg","Open G",[38,43,50,55,59,62]],["opend","Open D",[38,45,50,54,57,62]],["opene","Open E",[40,47,52,56,59,64]],["dropc","Drop C",[36,43,48,53,57,62]]],
+  bass:[["std","Standard 4-string",[28,33,38,43]],["five","5-string",[23,28,33,38,43]],["dropd","Drop D",[26,33,38,43]]],
+  ukulele:[["std","Standard",[67,60,64,69]],["lowg","Low G",[55,60,64,69]],["bari","Baritone",[50,55,59,64]]],
+  violin:[["std","Standard",[55,62,69,76]]], viola:[["std","Standard",[48,55,62,69]]], cello:[["std","Standard",[36,43,50,57]]]
+};
+const INSTR_MIN={}; Object.keys(INSTR).forEach(k=>INSTR_MIN[k]=INSTR[k].min);
 const NOTE_S=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 const NOTE_F=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
 const RESP={fast:3,normal:7,stable:14};
 function blankChime(){return {name:"",slots:Array.from({length:6},()=>({tm:null,th:null,meas:null,caps:[]}))};}
-const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:false,focusKeep:false,myInst:["chimes"],nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
+const DEF={style:"rock",meter:"4/4",sub:8,bpm:96,vol:80,soft:25,swing:50,hearSub:true,timer:5,tab:"tuner",a4:440,flat:false,inst:"chimes",tMin:70,tMax:1400,focus:false,focusKeep:false,nr:"auto",gate:-60,clar:85,resp:"normal",tStr:-1,mode:"peak",chimes:[],loaded:"",tol:3,tunerV:9,recHold:0.5,recRep:2,recTol:2,recMode:"fixed",pick:"struck",dec:2,conf:3,pat:"auto",numRate:0,flow:450,rootFirst:true,octPair:true,octOff:-0.5,lockTol:0.3,chordAuto:false,grpTol:0.3,dispNR:true,avgMs:200,minPct:70,selCents:5,holdoff:100,hyst:3,autoDb:12,snd:{A:"kick",B:"snare",S:"hatC"},hzTol:10,hzOct:true,hzGrp:{earth:1,brain:1,sites:1,pitch:1,cosmic:1,solf:1,chakra:0},states:null};
 
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function load(){
@@ -1132,10 +1156,11 @@ let saveT=0;
 function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},200);}
 
 const S=load();
-// the instruments this workshop tunes (Settings → My instruments)
-if(!Array.isArray(S.myInst)) S.myInst=["chimes"];
-S.myInst=S.myInst.filter(k=>INSTR[k]&&k!=="auto"&&k!=="manual"); if(!S.myInst.length) S.myInst=["chimes"];
 var pagesReady=false;
+if(!S.instTun||typeof S.instTun!=="object") S.instTun={};
+function tuningOf(k){ const T=TUNINGS[k]; return T?(T.find(x=>x[0]===S.instTun[k])||T[0]):null; }
+function applyTuning(k){ const t=tuningOf(k); if(!t) return; INSTR[k].str=t[2].slice(); INSTR[k].min=Math.min(INSTR_MIN[k],440*Math.pow(2,(Math.min.apply(null,t[2])-69)/12)*0.85); }
+Object.keys(TUNINGS).forEach(applyTuning);
 // Focus starts off each time the app opens, unless "Keep focus on" is chosen
 if(!S.focusKeep) S.focus=false;
 
@@ -2594,14 +2619,27 @@ function renderPatSel(){
   h+='<optgroup label="General patterns">'+PATTERNS.map(p=>opt(p.id,p.name+" · "+p.deg)).join("")+'</optgroup>';
   if(ups.length) h+='<optgroup label="Your saved sets">'+ups.map(p=>opt(p.id,p.name)).join("")+'</optgroup>';
   $("patSel").innerHTML=h;
-  // the short menu on the tuner screen: names only
-  let h2=opt("auto","Auto-detect")+opt("none","Free set");
-  h2+='<optgroup label="Chime cards">'+CARDS.map(p=>opt(p.id,p.name)).join("")+'</optgroup>';
-  h2+='<optgroup label="General patterns">'+PATTERNS.map(p=>opt(p.id,p.name)).join("")+'</optgroup>';
-  if(ups.length) h2+='<optgroup label="Your saved sets">'+ups.map(p=>opt(p.id,p.name)).join("")+'</optgroup>';
-  $("patSel2").innerHTML=h2;
-  $("patSel").value=S.pat; $("patSel2").value=S.pat;
-  if(!findPattern(S.pat)&&S.pat!=="auto"&&S.pat!=="none"){ S.pat="auto"; $("patSel").value="auto"; $("patSel2").value="auto"; }
+  $("patSel").value=S.pat;
+  if(!findPattern(S.pat)&&S.pat!=="auto"&&S.pat!=="none"){ S.pat="auto"; $("patSel").value="auto"; }
+  renderTunSel();
+}
+function strNames(str,flat){ return str.map(m=>flat?NOTE_F[((m%12)+12)%12]:(p=>p.l+p.acc)(noteParts(m))).join(" "); }
+function renderTunSel(){
+  const opt=(v,t,sel)=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; if(sel) o.selected=true; return o.outerHTML; };
+  let h="";
+  if(S.inst==="chimes"){
+    const ups=userPatterns();
+    h=opt("auto","Auto-detect",S.pat==="auto")+opt("none","Free set",S.pat==="none");
+    h+='<optgroup label="Chime cards">'+CARDS.map(p=>opt(p.id,p.name,S.pat===p.id)).join("")+'</optgroup>';
+    h+='<optgroup label="General patterns">'+PATTERNS.map(p=>opt(p.id,p.name,S.pat===p.id)).join("")+'</optgroup>';
+    if(ups.length) h+='<optgroup label="Your saved sets">'+ups.map(p=>opt(p.id,p.name,S.pat===p.id)).join("")+'</optgroup>';
+  } else {
+    const T=TUNINGS[S.inst], cur=tuningOf(S.inst);
+    h=T?'<optgroup label="'+INSTR[S.inst].name+'">'+T.map(t=>opt("tun:"+t[0],t[1]+" · "+strNames(t[2],t[3]),t===cur)).join("")+'</optgroup>':opt("cur",INSTR[S.inst].name,true);
+  }
+  h+='<optgroup label="Other instruments">'+opt("__inst","Tune another instrument…",false)+'</optgroup>';
+  $("patSel2").innerHTML=h;
+  const sel=S.inst==="chimes"?S.pat:(tuningOf(S.inst)?"tun:"+tuningOf(S.inst)[0]:"cur"); $("patSel2").value=sel;
 }
 function renderChimes(){
   const ap=activePattern(), info=$("patInfo");
@@ -2640,7 +2678,37 @@ function renderChimes(){
   const n=S.chimes.length, ok=S.chimes.filter(c=>{ const TG=targetFor(midiOf(c.f)); return stateOf(1200*Math.log2(c.f/TG.f))==="ok"; }).length, nLock=S.chimes.filter(c=>{ const l=S.octPair&&S.chimes.find(x=>midiOf(x.f)===midiOf(c.f)-12); return l&&Math.abs(1200*Math.log2(c.f/(2*l.f))-S.octOff)<=S.lockTol; }).length;
   $("chimeCount").textContent=n+" of 6"+(n?" · "+ok+" in tune":"")+(nLock?" · "+nLock+" octave"+(nLock>1?"s":"")+" locked":"");
 }
-["patSel","patSel2"].forEach(id=>$(id).addEventListener("change",e=>{ S.pat=e.target.value; $("patSel").value=S.pat; $("patSel2").value=S.pat; renderChimes(); save(); }));
+$("patSel").addEventListener("change",e=>{ S.pat=e.target.value; renderTunSel(); renderChimes(); save(); });
+$("patSel2").addEventListener("change",e=>{
+  const v=e.target.value;
+  if(v==="__inst"){ renderTunSel(); openInstPick(); return; }
+  if(v.startsWith("tun:")){ chooseTuning(S.inst,v.slice(4)); return; }
+  if(v==="cur") return;
+  S.pat=v; $("patSel").value=v; renderChimes(); save();
+});
+function chooseTuning(k,id){ if(id) S.instTun[k]=id; applyTuning(k); tun.iRead={}; tun.iHist=[]; setInst(k); }
+/* "Tune another instrument": every instrument with its cards */
+function renderInstPick(){
+  const cardB=(attrs,name,sub,on)=>'<button type="button" class="ipc" '+attrs+' aria-pressed="'+on+'"><b>'+name+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+  const order=["chimes","guitar","bass","ukulele","violin","viola","cello","voice","piano","winds"];
+  $("instPick").innerHTML=order.map(k=>{
+    const I=INSTR[k], T=TUNINGS[k], here=S.inst===k; let cards="", sub="";
+    if(k==="chimes"){ sub="Six-tube wayunki"; cards=cardB('data-pat="auto"',"Auto-detect","Recognised from the first strikes",here&&S.pat==="auto")+CARDS.map(c=>cardB('data-pat="'+c.id+'"',c.name,c.iv.map(i=>{ const p=noteParts(60+c.pc+i); return p.l+p.acc; }).join(" "),here&&S.pat===c.id)).join(""); }
+    else if(T){ sub=T[0][2].length+" strings · "+T.length+" tuning"+(T.length>1?"s":""); const cur=tuningOf(k); cards=T.map(t=>cardB('data-inst="'+k+'" data-tun="'+t[0]+'"',t[1],strNames(t[2],t[3]),here&&t===cur)).join(""); }
+    else { sub="Any note, with the last notes heard"; cards=cardB('data-inst="'+k+'"',"Any note","",here); }
+    return '<section class="ipk'+(here?" ipnow":"")+'"><h3>'+I.name+(here?' <span>tuning now</span>':'')+'</h3><p>'+sub+'</p><div class="ipcards">'+cards+'</div></section>';
+  }).join("");
+}
+function openInstPick(){ renderInstPick(); $("instSheet").hidden=false; const b=$("instSheet").querySelector(".ipnow .ipc[aria-pressed=true]")||$("instSheet").querySelector(".ipc"); if(b) b.focus(); }
+function closeInstPick(){ $("instSheet").hidden=true; $("patSel2").focus(); }
+$("instSheet").addEventListener("click",e=>{
+  if(e.target.closest("[data-iclose]")){ closeInstPick(); return; }
+  const b=e.target.closest(".ipc"); if(!b) return;
+  if(b.dataset.pat){ S.pat=b.dataset.pat; $("patSel").value=S.pat; if(S.inst!=="chimes") setInst("chimes"); else { renderTunSel(); renderChimes(); save(); } renderChimes(); }
+  else chooseTuning(b.dataset.inst,b.dataset.tun);
+  closeInstPick();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("instSheet").hidden) closeInstPick(); });
 function loadSets(){ try{ const o=JSON.parse(localStorage.getItem(SETKEY)||"{}"); return o&&typeof o==="object"?o:{}; }catch(e){ return {}; } }
 function storeSets(o){ try{ localStorage.setItem(SETKEY,JSON.stringify(o)); return true; }catch(e){ return false; } }
 function setMsg(t){ const el=$("setMsg"); el.textContent=t; el.hidden=!t; clearTimeout(tun.msgT); if(t) tun.msgT=setTimeout(()=>{el.hidden=true;},4000); }
@@ -2778,19 +2846,12 @@ function renderA(){ if(typeof renderHz==="function"&&$("hzList")&&$("hzList").ch
   renderStrings();
 }
 function renderInstr(){
-  $("instChips").innerHTML=Object.keys(INSTR).filter(k=>k==="auto"||k==="manual"||k===S.inst||S.myInst.includes(k)).map(k=>chip(INSTR[k].name,k===S.inst,k)).join("");
-  renderMyInst(); applyInstPages();
+  $("instChips").innerHTML=Object.keys(INSTR).map(k=>chip(INSTR[k].name,k===S.inst,k)).join("");
+  applyInstPages();
   const b=band(), man=S.inst==="manual";
   $("fMin").value=Math.round(b.min); $("fMax").value=Math.round(b.max); $("fMin").disabled=!man; $("fMax").disabled=!man;
   $("bandRead").textContent=(S.focus?"Band ":"Band (focus off) ")+Math.round(b.min)+"–"+Math.round(b.max)+" Hz";
   renderStrings();
-}
-function renderMyInst(){
-  const ks=Object.keys(INSTR).filter(k=>k!=="auto"&&k!=="manual");
-  $("myInstChips").innerHTML=ks.map(k=>chip(INSTR[k].name,S.myInst.includes(k),k)).join("");
-  const list=S.myInst.slice(); if(!list.includes(S.inst)) list.unshift(S.inst);
-  $("instSel").innerHTML=list.map(k=>'<option value="'+k+'"'+(k===S.inst?" selected":"")+'>'+INSTR[k].name+'</option>').join("");
-  $("instSel").value=S.inst; $("instSel").hidden=list.length<2;
 }
 /* the pages follow the instrument being tuned: chime tools only for chimes */
 function applyInstPages(){
@@ -2798,7 +2859,8 @@ function applyInstPages(){
   $("setsCard").hidden=!ch; $("logCard").hidden=!ch;
   ["cgrid","chordBox"].forEach(id=>{ if(!ch) $(id).hidden=true; });
   $("cgrid").hidden=!ch; document.querySelector(".chimes .actwrap").hidden=!ch; document.querySelector(".chimes .maphead").hidden=!ch;
-  $("patSel2").hidden=!ch; $("patInfo").hidden=!ch||!$("patInfo").textContent; $("ipanel").hidden=ch;
+  $("patInfo").hidden=!ch||!$("patInfo").textContent; $("ipanel").hidden=ch;
+  renderTunSel();
   if(!ch) renderIPanel();
   if(pagesReady) rebuildPages();
 }
@@ -2921,13 +2983,6 @@ $("tolIn").addEventListener("change",e=>setTol(e.target.value));
 $("nameChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; S.flat=b.dataset.v==="f"; renderA(); renderChimes(); renderLast(false); renderSets(); if(tun.last) showReading(tun.last,!!$("tstage").dataset.held,false,true); if(!tun.tone) renderToneBtn(); save();});
 function setInst(k){ S.inst=k; S.tStr=-1; if(S.inst!=="manual") S.mode=INSTR[S.inst].mode||"pitch"; renderMode(); renderInstr(); applyFilters(); save(); drawSpectrum(); renderToneBtn(); }
 $("instChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]"); if(!b) return; setInst(b.dataset.v);});
-$("instSel").addEventListener("change",e=>setInst(e.target.value));
-$("myInstChips").addEventListener("click",e=>{
-  const b=e.target.closest("[data-v]"); if(!b) return; const k=b.dataset.v, i=S.myInst.indexOf(k);
-  if(i>=0){ if(S.myInst.length===1){ setMsg("Keep at least one instrument."); return; } S.myInst.splice(i,1); if(S.inst===k) { setInst(S.myInst[0]); return; } }
-  else S.myInst.push(k);
-  renderInstr(); save();
-});
 $("igrid").addEventListener("click",e=>{
   const t=e.target.closest("[data-str]"); if(!t) return; const m=+t.dataset.str;
   S.tStr=S.tStr===m?-1:m; renderStrings(); renderIPanel(); save();
